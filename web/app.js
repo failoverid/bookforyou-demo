@@ -14,23 +14,72 @@
       { value: "closed_vocab", label: "Closed-Vocab Ridge" },
       { value: "live", label: "Live BART Zero-Shot + SBERT" },
     ],
+    tropes: [
+      { value: "trope_blender", label: "Trope Blender (Cepat)" },
+    ],
     sample: [
       { value: "precomputed", label: "Precomputed Embeddings (Cepat)" },
       { value: "bart_zeroshot", label: "Live BART Zero-Shot" },
     ],
   };
 
+  const CURATED_SHELVES = [
+    {
+      tag: "Fantasi Populer",
+      title: "Akademi Sihir & Rival",
+      desc: "Magic school, rivalitas sengit, dan takdir tersembunyi.",
+      tropes: ["fantasy", "magic", "young adult", "supernatural"],
+    },
+    {
+      tag: "Misteri & Tegang",
+      title: "Misteri Kota Kecil",
+      desc: "Rahasia kelam, detektif amatir, dan plot twist berlapis.",
+      tropes: ["mystery", "thriller", "suspense", "crime"],
+    },
+    {
+      tag: "Romansa",
+      title: "Slow Burn & Drama",
+      desc: "Ketegangan emosional, dinamika hubungan, dan romansa hangat.",
+      tropes: ["romance", "contemporary", "chick lit", "humor"],
+    },
+    {
+      tag: "Sci-Fi & Aksi",
+      title: "Dystopia & Survival",
+      desc: "Dunia pasca-kehancuran, pemberontakan, dan pertarungan hidup.",
+      tropes: ["science fiction", "action", "adventure", "young adult"],
+    },
+    {
+      tag: "Klasik & Sejarah",
+      title: "Fiksi Sejarah & Epik",
+      desc: "Latar masa lalu yang kaya riset dengan konflik kerajaan atau perang.",
+      tropes: ["historical fiction", "historical", "fiction", "adventure"],
+    },
+  ];
+
+  const COVER_PALETTES = [
+    { match: ["fantasy", "magic", "paranormal", "supernatural"], bg: "linear-gradient(145deg, #312e81 0%, #581c87 100%)", label: "FANTASY" },
+    { match: ["mystery", "thriller", "crime", "suspense", "horror"], bg: "linear-gradient(145deg, #7f1d1d 0%, #1e293b 100%)", label: "MYSTERY" },
+    { match: ["romance", "chick lit", "erotica"], bg: "linear-gradient(145deg, #9d174d 0%, #be123c 100%)", label: "ROMANCE" },
+    { match: ["science fiction", "science fiction fantasy", "action"], bg: "linear-gradient(145deg, #0f172a 0%, #0369a1 100%)", label: "SCI-FI" },
+    { match: ["historical", "historical fiction"], bg: "linear-gradient(145deg, #78350f 0%, #451a03 100%)", label: "HISTORICAL" },
+  ];
+
+  const SHELF_KEY = "bfy-reading-shelf";
+  const COVER_CACHE_KEY = "bfy-cover-cache";
+
   const state = {
     bootstrap: null,
     queryMode: "freetext",
-    selectedBooks: [], // [{ catalog_idx, title, n_ratings, tags }]
+    selectedBooks: [],
     selectedSampleQids: ["Q1"],
+    selectedTropes: ["fantasy", "magic", "young adult"],
     presetsOpen: true,
     execMode: "modular_fast",
     device: "auto",
     lam: 0.5,
     topK: 10,
     viewMode: "single",
+    layoutMode: "grid",
     subPanel: "sub-recs",
     evalSubPanel: "eval-offline",
     activeTropeFilter: null,
@@ -43,7 +92,28 @@
     isLoading: false,
     searchTimer: null,
     lastModalTrigger: null,
+    activeModalItem: null,
+    shelf: loadJsonStorage(SHELF_KEY, []),
+    coverCache: loadJsonStorage(COVER_CACHE_KEY, {}),
+    coverInflight: new Set(),
   };
+
+  function loadJsonStorage(key, fallback) {
+    try {
+      const raw = localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : fallback;
+    } catch {
+      return fallback;
+    }
+  }
+
+  function saveJsonStorage(key, val) {
+    try {
+      localStorage.setItem(key, JSON.stringify(val));
+    } catch {
+      // Ignore quota errors
+    }
+  }
 
   // ---------- Safe DOM & Text Helpers ----------
 
@@ -75,7 +145,9 @@
   function svgEl(tag, attrs = {}, ...children) {
     const node = document.createElementNS("http://www.w3.org/2000/svg", tag);
     for (const [k, v] of Object.entries(attrs)) {
-      if (v !== undefined && v !== null) node.setAttribute(k, String(v));
+      if (v !== undefined && v !== null) {
+        node.setAttribute(k === "className" ? "class" : k, String(v));
+      }
     }
     for (const child of children) {
       if (child) node.appendChild(child);
@@ -125,9 +197,9 @@
 
   function initTheme() {
     const root = document.documentElement;
-    const saved = localStorage.getItem("bfy-theme");
+    const saved = localStorage.getItem("color-scheme") || localStorage.getItem("bfy-theme");
     const sysDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
-    const initial = saved || (sysDark ? "dark" : "light");
+    const initial = saved === "dark" || saved === "light" ? saved : (sysDark ? "dark" : "light");
     applyTheme(initial);
 
     const btn = $("#theme-toggle");
@@ -135,6 +207,7 @@
       btn.addEventListener("click", () => {
         const cur = root.dataset.theme === "dark" ? "dark" : "light";
         const next = cur === "dark" ? "light" : "dark";
+        localStorage.setItem("color-scheme", next);
         localStorage.setItem("bfy-theme", next);
         applyTheme(next);
       });
@@ -143,8 +216,200 @@
 
   function applyTheme(theme) {
     document.documentElement.dataset.theme = theme;
+    document.documentElement.style.colorScheme = theme;
+    const meta = document.querySelector('meta[name="color-scheme"]');
+    if (meta) meta.setAttribute("content", theme);
     const lbl = $("#theme-toggle .theme-label");
     if (lbl) lbl.textContent = theme === "dark" ? "Light" : "Dark";
+  }
+
+  // ---------- Personal Reading Shelf (localStorage) ----------
+
+  function isBookSaved(bookId) {
+    return state.shelf.some((b) => String(b.book_id) === String(bookId));
+  }
+
+  function toggleBookShelf(item) {
+    if (!item || !item.book_id) return;
+    const id = String(item.book_id);
+    if (isBookSaved(id)) {
+      state.shelf = state.shelf.filter((b) => String(b.book_id) !== id);
+    } else {
+      state.shelf.unshift({
+        book_id: id,
+        catalog_idx: item.catalog_idx,
+        title: item.title,
+        n_ratings: item.n_ratings || 0,
+        matched_tropes: (item.matched_tropes || []).slice(0, 4),
+      });
+    }
+    saveJsonStorage(SHELF_KEY, state.shelf);
+    syncShelfBadges();
+  }
+
+  function syncShelfBadges() {
+    const cnt = $("#shelf-count");
+    if (cnt) cnt.textContent = String(state.shelf.length);
+
+    $$(".bookmark-btn[data-bid]").forEach((btn) => {
+      const saved = isBookSaved(btn.dataset.bid);
+      btn.classList.toggle("saved", saved);
+      btn.textContent = saved ? "Tersimpan" : "+ Simpan";
+    });
+
+    const modalBtn = $("#modal-bookmark-btn");
+    if (modalBtn && state.activeModalItem) {
+      const saved = isBookSaved(state.activeModalItem.book_id);
+      modalBtn.textContent = saved ? "Hapus dari Rak" : "+ Simpan ke Rak";
+    }
+  }
+
+  function renderShelfModalBody() {
+    const body = $("#shelf-modal-body");
+    if (!body) return;
+    clearNode(body);
+    if (!state.shelf.length) {
+      body.appendChild(el("div", { className: "empty-state", text: "Rak bacaan masih kosong. Klik '+ Simpan' di kartu buku mana saja." }));
+      return;
+    }
+
+    state.shelf.forEach((b) => {
+      const simBtn = el("button", { className: "btn-secondary btn-sm", text: "Cari Mirip", attrs: { type: "button" } });
+      simBtn.addEventListener("click", () => {
+        $("#shelf-modal")?.close();
+        triggerSimilarSearch(b);
+      });
+
+      const grLink = el("a", {
+        className: "btn-ghost btn-sm",
+        text: "Goodreads",
+        attrs: {
+          href: `https://www.goodreads.com/book/show/${encodeURIComponent(b.book_id)}`,
+          target: "_blank",
+          rel: "noopener noreferrer",
+        },
+      });
+
+      const rmBtn = el("button", { className: "btn-ghost btn-sm", text: "Hapus", attrs: { type: "button" } });
+      rmBtn.addEventListener("click", () => {
+        state.shelf = state.shelf.filter((x) => String(x.book_id) !== String(b.book_id));
+        saveJsonStorage(SHELF_KEY, state.shelf);
+        syncShelfBadges();
+        renderShelfModalBody();
+      });
+
+      body.appendChild(
+        el(
+          "div",
+          { className: "shelf-item" },
+          el(
+            "div",
+            { className: "shelf-item-info" },
+            el("strong", { text: b.title }),
+            el("div", { className: "muted", text: `${fmtInt(b.n_ratings)} ratings | ${(b.matched_tropes || []).map((t) => `#${t}`).join(" ")}` })
+          ),
+          el("div", { className: "shelf-item-actions" }, simBtn, grLink, rmBtn)
+        )
+      );
+    });
+  }
+
+  function initShelfModal() {
+    syncShelfBadges();
+    const openBtn = $("#open-shelf-btn");
+    const dlg = $("#shelf-modal");
+    const clearBtn = $("#clear-shelf-btn");
+
+    if (openBtn && dlg) {
+      openBtn.addEventListener("click", () => {
+        renderShelfModalBody();
+        if (typeof dlg.showModal === "function") dlg.showModal();
+        else dlg.setAttribute("open", "");
+      });
+      dlg.addEventListener("click", (e) => {
+        if (e.target === dlg) dlg.close("backdrop");
+      });
+    }
+    if (clearBtn) {
+      clearBtn.addEventListener("click", () => {
+        state.shelf = [];
+        saveJsonStorage(SHELF_KEY, state.shelf);
+        syncShelfBadges();
+        renderShelfModalBody();
+      });
+    }
+  }
+
+  // ---------- Book Covers (Generative 2:3 + Lazy Open Library Upgrade) ----------
+
+  function pickCoverPalette(item) {
+    const tags = new Set([...(item.matched_tropes || []), ...(item.extra_tropes || [])].map((t) => String(t).toLowerCase()));
+    for (const p of COVER_PALETTES) {
+      if (p.match.some((m) => tags.has(m))) return p;
+    }
+    return { bg: "linear-gradient(145deg, #065f46 0%, #0f766e 100%)", label: "BOOKFORYOU" };
+  }
+
+  function cleanBookTitleForCoverLookup(title) {
+    return String(title || "").replace(/\s*\([^)]*#\d+[^)]*\)\s*$/g, "").trim();
+  }
+
+  function upgradeCoverWithOpenLibrary(item, imgEl) {
+    const cacheKey = String(item.book_id || item.title || "");
+    if (!cacheKey) return;
+    const cached = state.coverCache[cacheKey];
+    if (cached) {
+      if (cached !== "none") {
+        imgEl.src = cached;
+        imgEl.addEventListener("load", () => imgEl.classList.add("loaded"), { once: true });
+      }
+      return;
+    }
+    if (state.coverInflight.has(cacheKey) || state.coverInflight.size > 6) return;
+    state.coverInflight.add(cacheKey);
+
+    const qTitle = cleanBookTitleForCoverLookup(item.title);
+    fetch(`https://openlibrary.org/search.json?title=${encodeURIComponent(qTitle)}&limit=1`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        const coverId = data?.docs?.[0]?.cover_i;
+        if (coverId) {
+          const url = `https://covers.openlibrary.org/b/id/${coverId}-M.jpg`;
+          state.coverCache[cacheKey] = url;
+          saveJsonStorage(COVER_CACHE_KEY, state.coverCache);
+          imgEl.src = url;
+          imgEl.addEventListener("load", () => imgEl.classList.add("loaded"), { once: true });
+        } else {
+          state.coverCache[cacheKey] = "none";
+          saveJsonStorage(COVER_CACHE_KEY, state.coverCache);
+        }
+      })
+      .catch(() => {
+        // Silent fallback to generative editorial cover
+      })
+      .finally(() => {
+        state.coverInflight.delete(cacheKey);
+      });
+  }
+
+  function buildBookCover(item) {
+    const pal = pickCoverPalette(item);
+    const img = el("img", {
+      className: "book-cover-img",
+      attrs: { alt: `Sampul ${item.title}`, loading: "lazy", decoding: "async" },
+    });
+    img.addEventListener("error", () => img.classList.remove("loaded"));
+
+    const cover = el(
+      "div",
+      { className: "book-cover", attrs: { style: `background: ${pal.bg};` } },
+      el("span", { className: "book-cover-genre", text: pal.label }),
+      el("span", { className: "book-cover-title", text: item.title }),
+      img
+    );
+
+    upgradeCoverWithOpenLibrary(item, img);
+    return cover;
   }
 
   // ---------- Main Tabs (Accessible + beforematch) ----------
@@ -193,7 +458,7 @@
     });
   }
 
-  // ---------- Sub-Tabs (Tab 1 & Tab 3) ----------
+  // ---------- Sub-Tabs & Layout Switcher ----------
 
   function initSubTabs() {
     const demoSubBtns = $$(".subtab-btn[data-subpanel]");
@@ -229,9 +494,20 @@
         });
       });
     });
+
+    $$("[data-layout]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.layoutMode = btn.dataset.layout;
+        $$("[data-layout]").forEach((b) => b.classList.toggle("active", b.dataset.layout === state.layoutMode));
+        const list = $("#rec-list");
+        if (list) list.classList.toggle("is-grid", state.layoutMode === "grid");
+      });
+    });
+    const list = $("#rec-list");
+    if (list) list.classList.toggle("is-grid", state.layoutMode === "grid");
   }
 
-  // ---------- Query Mode & Action Bar ----------
+  // ---------- Query Mode, Curated Shelf, Trope Picker & Action Bar ----------
 
   function syncExecOptions() {
     const sel = $("#exec-mode-select");
@@ -259,6 +535,7 @@
     });
     const panels = {
       freetext: $("#input-freetext"),
+      tropes: $("#input-tropes"),
       catalog: $("#input-catalog"),
       sample: $("#input-sample"),
     };
@@ -268,14 +545,71 @@
     syncExecOptions();
   }
 
+  function renderCuratedShelf() {
+    const row = $("#curated-shelf-row");
+    if (!row) return;
+    clearNode(row);
+    CURATED_SHELVES.forEach((s) => {
+      const tile = el(
+        "button",
+        { className: "shelf-tile", attrs: { type: "button" } },
+        el("span", { className: "shelf-tile-tag", text: s.tag }),
+        el("div", { className: "shelf-tile-title", text: s.title }),
+        el("div", { className: "shelf-tile-desc", text: s.desc })
+      );
+      tile.addEventListener("click", () => {
+        state.selectedTropes = [...s.tropes];
+        renderTropePicker(state.bootstrap?.top_tropes || [], $("#trope-picker-search")?.value || "");
+        setQueryMode("tropes");
+        fetchRecommend();
+      });
+      row.appendChild(tile);
+    });
+  }
+
+  function renderTropePicker(topTropes, filterText = "") {
+    const grid = $("#trope-picker-grid");
+    const cntEl = $("#selected-tropes-count");
+    if (cntEl) cntEl.textContent = `${state.selectedTropes.length} trope dipilih`;
+    if (!grid) return;
+    clearNode(grid);
+
+    const q = filterText.trim().toLowerCase();
+    const list = (topTropes || []).filter((t) => !q || t.tag.toLowerCase().includes(q));
+    if (!list.length) {
+      grid.appendChild(el("span", { className: "muted", text: "Trope tidak ditemukan." }));
+      return;
+    }
+
+    list.forEach((t) => {
+      const on = state.selectedTropes.includes(t.tag);
+      const pill = el(
+        "button",
+        { className: `trope-pick-pill${on ? " active" : ""}`, attrs: { type: "button" } },
+        el("span", { text: `#${t.tag}` }),
+        el("span", { className: "trope-pick-count", text: fmtInt(t.count) })
+      );
+      pill.addEventListener("click", () => {
+        if (state.selectedTropes.includes(t.tag)) {
+          state.selectedTropes = state.selectedTropes.filter((x) => x !== t.tag);
+        } else {
+          state.selectedTropes.push(t.tag);
+        }
+        renderTropePicker(topTropes, $("#trope-picker-search")?.value || "");
+      });
+      grid.appendChild(pill);
+    });
+  }
+
   function renderSelectedBooks() {
     const bar = $("#selected-books-bar");
     if (!bar) return;
     clearNode(bar);
     if (!state.selectedBooks.length) {
-      bar.appendChild(el("span", { className: "muted", text: "Belum ada buku dipilih. Klik preset atau cari di atas." }));
+      bar.hidden = true;
       return;
     }
+    bar.hidden = false;
     for (const book of state.selectedBooks) {
       const removeBtn = el("button", {
         text: "x",
@@ -311,8 +645,21 @@
     updatePresetCardSelection();
   }
 
+  function triggerSimilarSearch(item) {
+    if (item.catalog_idx === undefined || item.catalog_idx === null) return;
+    addCatalogBook(
+      { catalog_idx: item.catalog_idx, title: item.title, n_ratings: item.n_ratings || 0, tags: item.matched_tropes || [] },
+      true
+    );
+    setQueryMode("catalog");
+    fetchRecommend();
+  }
+
   function populateInputControls(boot) {
-    // 1. Free-text presets ({ label, synopsis })
+    renderCuratedShelf();
+    renderTropePicker(boot.top_tropes || [], "");
+
+    // 1. Free-text presets
     const ftBox = $("#ft-preset-buttons");
     const ftArea = $("#freetext-area");
     if (ftBox && Array.isArray(boot.freetext_presets)) {
@@ -336,7 +683,7 @@
       });
     }
 
-    // 2. Catalog presets ({ catalog_idx, query_id, label, theme, book_id, n_ratings, description_short })
+    // 2. Catalog presets
     const presetGrid = $("#preset-grid");
     if (presetGrid && Array.isArray(boot.demo_presets)) {
       clearNode(presetGrid);
@@ -357,12 +704,7 @@
         );
         card.addEventListener("click", () => {
           addCatalogBook(
-            {
-              catalog_idx: p.catalog_idx,
-              title,
-              n_ratings: p.n_ratings,
-              tags: [],
-            },
+            { catalog_idx: p.catalog_idx, title, n_ratings: p.n_ratings, tags: [] },
             true
           );
           fetchRecommend();
@@ -376,7 +718,7 @@
       updatePresetCardSelection();
     }
 
-    // 3. Sample queries ({ query_id, title, synopsis, t_q })
+    // 3. Sample queries
     const sampleGrid = $("#sample-grid");
     if (sampleGrid && Array.isArray(boot.sample_queries)) {
       clearNode(sampleGrid);
@@ -437,6 +779,13 @@
     $$("[data-qmode]").forEach((btn) => {
       btn.addEventListener("click", () => setQueryMode(btn.dataset.qmode));
     });
+
+    const tropeSearch = $("#trope-picker-search");
+    if (tropeSearch) {
+      tropeSearch.addEventListener("input", () => {
+        renderTropePicker(state.bootstrap?.top_tropes || [], tropeSearch.value);
+      });
+    }
 
     const togglePresetsBtn = $("#toggle-presets-btn");
     const presetGrid = $("#preset-grid");
@@ -647,6 +996,7 @@
       catalog_idxs: state.selectedBooks.map((b) => b.catalog_idx),
       synopsis: ($("#freetext-area")?.value || "").trim(),
       sample_qids: state.selectedSampleQids,
+      tropes: state.selectedTropes,
       exec_mode: state.execMode,
       device: state.device,
       lam: state.lam,
@@ -655,6 +1005,10 @@
 
     if (payload.query_mode === "freetext" && !payload.synopsis) {
       showStatus("Tulis sinopsis atau pilih salah satu contoh cepat terlebih dahulu.", true);
+      return;
+    }
+    if (payload.query_mode === "tropes" && !payload.tropes.length) {
+      showStatus("Pilih minimal 1 trope pada panel Racik Trope.", true);
       return;
     }
     if (payload.query_mode === "catalog" && !payload.catalog_idxs.length) {
@@ -826,6 +1180,7 @@
     }
 
     renderMathBreakdown(topHybrid, sbertTop);
+    syncShelfBadges();
   }
 
   function buildOrUpdateCard(item, rank) {
@@ -835,6 +1190,8 @@
     const atoPct = Math.max(0, Math.min(100, Number(item.ato_score || 0) * 100));
 
     if (!card) {
+      const coverEl = buildBookCover(item);
+
       const titleBtn = el("button", {
         className: "rec-title-btn",
         text: item.title,
@@ -849,8 +1206,24 @@
       });
       detailBtn.addEventListener("click", (e) => openBookModal(item, e.currentTarget));
 
+      const bookmarkBtn = el("button", {
+        className: `bookmark-btn${isBookSaved(item.book_id) ? " saved" : ""}`,
+        text: isBookSaved(item.book_id) ? "Tersimpan" : "+ Simpan",
+        attrs: { type: "button" },
+        dataset: { bid: item.book_id },
+      });
+      bookmarkBtn.addEventListener("click", () => toggleBookShelf(item));
+
       const rankBadge = el("span", { className: "rank-badge", text: `#${rank}` });
       const scoreChip = el("span", { className: "score-chip", text: fmt(item._hybrid, 3) });
+      const matchPct = el("span", { className: "match-pct-pill", text: `${Math.round(pct)}% Cocok` });
+      const popBadge =
+        Number(item.n_ratings || 0) >= 10000
+          ? el("span", { className: "pop-badge is-popular", text: "Populer" })
+          : Number(item.n_ratings || 0) < 500
+            ? el("span", { className: "pop-badge is-gem", text: "Hidden Gem" })
+            : null;
+
       const metaEl = el("div", { className: "rec-meta" });
       const barSbert = el("div", { className: "bar-sbert" });
       const barAto = el("div", { className: "bar-ato" });
@@ -859,19 +1232,16 @@
       const chipsWrap = el("div", { className: "rec-chips" });
       const explEl = el("p", { className: "rec-expl" });
 
-      card = el(
-        "article",
-        {
-          className: "rec-card",
-          dataset: { cid: item.catalog_idx },
-          attrs: { style: `view-transition-name: rec-card-${item.catalog_idx};` },
-        },
+      const bodyWrap = el(
+        "div",
+        { className: "rec-card-body" },
         el(
           "div",
           { className: "rec-head" },
           el("div", { className: "rec-title-wrap" }, rankBadge, titleBtn),
-          el("div", { className: "rec-actions" }, scoreChip, detailBtn)
+          el("div", { className: "rec-actions" }, scoreChip, bookmarkBtn, detailBtn)
         ),
+        el("div", { className: "rec-badges-inline" }, matchPct, popBadge),
         metaEl,
         el("div", { className: "score-bar" }, barFill),
         breakdown,
@@ -879,9 +1249,21 @@
         explEl
       );
 
+      card = el(
+        "article",
+        {
+          className: "rec-card",
+          dataset: { cid: item.catalog_idx },
+          attrs: { style: `view-transition-name: rec-card-${item.catalog_idx};` },
+        },
+        coverEl,
+        bodyWrap
+      );
+
       card._refs = {
         rankBadge,
         scoreChip,
+        matchPct,
         metaEl,
         barSbert,
         barAto,
@@ -896,6 +1278,7 @@
     const r = card._refs;
     r.rankBadge.textContent = `#${rank}`;
     r.scoreChip.textContent = fmt(item._hybrid, 3);
+    r.matchPct.textContent = `${Math.round(pct)}% Cocok`;
     r.metaEl.textContent = `Ratings: ${fmtInt(item.n_ratings)} | SBERT raw: ${fmt(item.sbert_raw, 3)} | Shared: ${item.n_shared}/${item.n_q_tropes}`;
 
     const totalBar = sbertPct * state.lam + atoPct * (1 - state.lam);
@@ -909,10 +1292,10 @@
     if (r.lastMatchKey !== matchKey) {
       r.lastMatchKey = matchKey;
       clearNode(r.chipsWrap);
-      (item.matched_tropes || []).slice(0, 6).forEach((t) => {
+      (item.matched_tropes || []).slice(0, 5).forEach((t) => {
         r.chipsWrap.appendChild(el("span", { className: "badge badge-match", text: `#${t}` }));
       });
-      (item.extra_tropes || []).slice(0, 4).forEach((t) => {
+      (item.extra_tropes || []).slice(0, 3).forEach((t) => {
         r.chipsWrap.appendChild(el("span", { className: "badge badge-extra", text: `+${t}` }));
       });
     }
@@ -1001,7 +1384,7 @@
     fillCompactList(rightBox, hybridTop, false);
   }
 
-  // ---------- Sub-panel 2: Bedah Perhitungan (Cases + 11-Col Table + Baseline) ----------
+  // ---------- Sub-panel 2: Bedah Perhitungan ----------
 
   function renderMathBreakdown(topHybrid, sbertTop) {
     const casesGrid = $("#cases-grid");
@@ -1055,12 +1438,13 @@
         ];
         const tr = el("tr");
         vals.forEach((v, ci) => {
-          const td = el("td", {
-            className: ci === 0 || (ci >= 2 && ci <= 9) ? "num" : "",
-            text: v,
-            attrs: { "data-label": cols[ci] },
-          });
-          tr.appendChild(td);
+          tr.appendChild(
+            el("td", {
+              className: ci === 0 || (ci >= 2 && ci <= 9) ? "num" : "",
+              text: v,
+              attrs: { "data-label": cols[ci] },
+            })
+          );
         });
         tbody.appendChild(tr);
       });
@@ -1105,7 +1489,7 @@
     }
   }
 
-  // ---------- Sub-panel 3: Evaluasi Kueri (Live Precision/Recall/nDCG/MRR) ----------
+  // ---------- Sub-panel 3: Evaluasi Kueri ----------
 
   function computeLiveEvalMetrics(items, thr, k, totalRelevant, useOrig) {
     const top = items.slice(0, k);
@@ -1208,34 +1592,58 @@
     });
   }
 
-  // ---------- Native <dialog> Modal + Light Dismiss + Scroll Lock ----------
+  // ---------- Native <dialog> Book Modal ----------
 
   function openBookModal(item, triggerEl) {
     const dlg = $("#book-modal");
     if (!dlg) return;
     state.lastModalTrigger = triggerEl || document.activeElement;
+    state.activeModalItem = item;
 
     const meta = $("#book-modal-meta");
     const title = $("#book-modal-title");
     const body = $("#book-modal-body");
+    const simBtn = $("#modal-find-similar-btn");
+    const grLink = $("#modal-goodreads-link");
+
     if (meta) meta.textContent = `Ratings: ${fmtInt(item.n_ratings)} | SBERT: ${fmt(item.sbert_raw, 4)} | ATO: ${fmt(item.ato_score, 4)}`;
     if (title) title.textContent = item.title || "Detail Buku";
     if (body) {
       clearNode(body);
       body.appendChild(el("p", { text: stripHtml(item.description) || "Deskripsi lengkap tidak tersedia." }));
       if ((item.matched_tropes || []).length) {
-        body.appendChild(el("h4", { text: "Matched Tropes (T_q intersect T_d)" }));
+        body.appendChild(el("h4", { text: "Trope yang Sama (Cocok dengan Kueri)" }));
         const wrap = el("div", { className: "rec-chips" });
         item.matched_tropes.forEach((t) => wrap.appendChild(el("span", { className: "badge badge-match", text: `#${t}` })));
         body.appendChild(wrap);
       }
       if ((item.extra_tropes || []).length) {
-        body.appendChild(el("h4", { text: "Trope Tambahan Buku" }));
+        body.appendChild(el("h4", { text: "Nuansa Tambahan di Buku Ini" }));
         const wrap2 = el("div", { className: "rec-chips" });
         item.extra_tropes.slice(0, 16).forEach((t) => wrap2.appendChild(el("span", { className: "badge badge-extra", text: `+${t}` })));
         body.appendChild(wrap2);
       }
     }
+
+    if (simBtn) {
+      const canSim = item.catalog_idx !== undefined && item.catalog_idx !== null && state.lastData?.eval_meta?.kind !== "sample";
+      simBtn.hidden = !canSim;
+      simBtn.onclick = () => {
+        dlg.close();
+        triggerSimilarSearch(item);
+      };
+    }
+
+    if (grLink) {
+      if (item.book_id) {
+        grLink.hidden = false;
+        grLink.href = `https://www.goodreads.com/book/show/${encodeURIComponent(item.book_id)}`;
+      } else {
+        grLink.hidden = true;
+      }
+    }
+
+    syncShelfBadges();
 
     if (typeof dlg.showModal === "function") {
       dlg.showModal();
@@ -1246,6 +1654,12 @@
 
   function initModal() {
     const dlg = $("#book-modal");
+    const bmBtn = $("#modal-bookmark-btn");
+    if (bmBtn) {
+      bmBtn.addEventListener("click", () => {
+        if (state.activeModalItem) toggleBookShelf(state.activeModalItem);
+      });
+    }
     if (!dlg) return;
     dlg.addEventListener("click", (e) => {
       if (e.target === dlg) dlg.close("backdrop");
@@ -1310,10 +1724,10 @@
       return;
     }
 
-    const w = 680;
+    const w = 760;
     const h = 240;
-    const padL = 230;
-    const padR = 75;
+    const padL = 250;
+    const padR = 95;
     const padT = 18;
     const padB = 26;
     const innerW = w - padL - padR;
@@ -1331,7 +1745,7 @@
 
     const svg = svgEl("svg", {
       viewBox: `0 0 ${w} ${h}`,
-      class: "svg-chart",
+      className: "svg-chart",
       role: "img",
       "aria-label": "Grafik perbandingan mean latency skenario",
     });
@@ -1499,7 +1913,6 @@
     const barsBox = $("#offline-bars-box");
     const sweepBox = $("#lambda-sweep-box");
 
-    // 1. Horizontal bar chart of nDCG@10 across models
     if (barsBox) {
       clearNode(barsBox);
       const ndcg = json.ndcg || {};
@@ -1507,16 +1920,16 @@
       if (!entries.length) {
         barsBox.appendChild(el("div", { className: "empty-state", text: "Ringkasan metrik JSON belum tersedia." }));
       } else {
-        const w = 540;
+        const w = 580;
         const h = 240;
-        const padL = 160;
-        const padR = 55;
+        const padL = 175;
+        const padR = 65;
         const padT = 16;
         const padB = 20;
         const innerW = w - padL - padR;
         const innerH = h - padT - padB;
         const rowH = innerH / entries.length;
-        const svg = svgEl("svg", { viewBox: `0 0 ${w} ${h}`, class: "svg-chart", role: "img", "aria-label": "Perbandingan nDCG@10 antar model" });
+        const svg = svgEl("svg", { viewBox: `0 0 ${w} ${h}`, className: "svg-chart", role: "img", "aria-label": "Perbandingan nDCG@10 antar model" });
 
         entries.forEach(([name, val], i) => {
           const y = padT + i * rowH + rowH * 0.16;
@@ -1539,7 +1952,6 @@
       }
     }
 
-    // 2. Lambda sweep line chart
     if (sweepBox) {
       clearNode(sweepBox);
       const sweepMap = json.lam_sweep || {};
@@ -1555,7 +1967,7 @@
         const padB = 34;
         const innerW = w - padL - padR;
         const innerH = h - padT - padB;
-        const svg = svgEl("svg", { viewBox: `0 0 ${w} ${h}`, class: "svg-chart", role: "img", "aria-label": "Kurva nDCG@10 terhadap lambda" });
+        const svg = svgEl("svg", { viewBox: `0 0 ${w} ${h}`, className: "svg-chart", role: "img", "aria-label": "Kurva nDCG@10 terhadap lambda" });
 
         const vals = entries.map(([, v]) => Number(v || 0));
         const minV = Math.min(...vals, 0.45);
@@ -1584,7 +1996,7 @@
     }
   }
 
-  // ---------- Human Study (Summary + SVG + Form) ----------
+  // ---------- Human Study ----------
 
   function renderHumanStudy(hs) {
     if (!hs) return;
@@ -1632,7 +2044,7 @@
       clearNode(chartBox);
       const w = 480;
       const h = 160;
-      const svg = svgEl("svg", { viewBox: `0 0 ${w} ${h}`, class: "svg-chart", role: "img", "aria-label": "Skor relevansi rata-rata" });
+      const svg = svgEl("svg", { viewBox: `0 0 ${w} ${h}`, className: "svg-chart", role: "img", "aria-label": "Skor relevansi rata-rata" });
       const items = [
         { label: "Hybrid", val: Number(sum.hybrid_relevance_mean || 0), color: "#6366f1" },
         { label: "SBERT", val: Number(sum.sbert_relevance_mean || 0), color: "#94a3b8" },
@@ -1814,6 +2226,7 @@
     initMathControls();
     initLiveEvalSlider();
     initModal();
+    initShelfModal();
     initLatencyRunner();
     initHumanStudyActions();
 

@@ -955,6 +955,74 @@ class BookForYouEngine:
             eval_kind="freetext",
         )
 
+    def get_top_tropes(self, limit: int = 36) -> list[dict]:
+        """Return the most frequent tropes in the catalog with document counts."""
+        counts = self.M.sum(axis=0)
+        pairs = sorted(
+            ((self.vocab[i], int(counts[i])) for i in range(len(self.vocab))),
+            key=lambda x: (-x[1], x[0]),
+        )
+        return [{"tag": tag, "count": cnt} for tag, cnt in pairs[:limit]]
+
+    def recommend_tropes(
+        self,
+        tropes: list[str],
+        lam: float = 0.5,
+        top_k: int = 10,
+        pool_size: int = 100,
+    ) -> dict:
+        """Recommend books from a user-selected list of tropes (Trope Blender)."""
+        cleaned_req = [str(t).strip().lower() for t in (tropes or []) if str(t).strip()]
+        valid_tags: list[str] = []
+        seen: set[str] = set()
+        for t in cleaned_req:
+            if t in self.tag_to_ix and t not in seen:
+                seen.add(t)
+                valid_tags.append(t)
+        if not valid_tags:
+            raise ValueError("Pilih minimal satu trope yang valid dari daftar.")
+
+        t0 = time.perf_counter()
+        q_mask = np.zeros(len(self.vocab), dtype=np.float32)
+        for t in valid_tags:
+            q_mask[self.tag_to_ix[t]] = 1.0
+        shared_counts = self.M @ q_mask
+        t_stage1a_ms = (time.perf_counter() - t0) * 1000.0
+
+        t1 = time.perf_counter()
+        best_n = min(40, len(self.catalog))
+        top_seed_idxs = np.argpartition(shared_counts, -best_n)[-best_n:]
+        top_seed_idxs = [int(ix) for ix in top_seed_idxs if shared_counts[ix] > 0]
+        if top_seed_idxs:
+            weights = shared_counts[top_seed_idxs].astype(np.float32)[:, None]
+            q_vec = (self.E[top_seed_idxs] * weights).sum(axis=0)
+            norm = float(np.linalg.norm(q_vec))
+            if norm > 1e-8:
+                q_vec = (q_vec / norm).astype(np.float32)
+            else:
+                q_vec = self.encode_sbert(" ".join(valid_tags), device="cpu")
+        else:
+            q_vec = self.encode_sbert(" ".join(valid_tags), device="cpu")
+        t_stage1b_embed_ms = (time.perf_counter() - t1) * 1000.0
+
+        return self._score_and_format(
+            query_title="Racik Trope: " + ", ".join(f"#{t}" for t in valid_tags[:4]),
+            query_desc="Kueri kombinasi trope pilihan pembaca: " + ", ".join(valid_tags),
+            query_id=None,
+            q_vec=q_vec,
+            q_tags=valid_tags,
+            tag_source="Trope Blender (User-Selected Tags)",
+            mode="trope_blender",
+            device="precomputed",
+            lam=lam,
+            top_k=top_k,
+            pool_size=pool_size,
+            exclude_idx=None,
+            t_stage1a_ms=t_stage1a_ms,
+            t_stage1b_embed_ms=t_stage1b_embed_ms,
+            eval_kind="freetext",
+        )
+
     def recommend_sample(
         self,
         query_ids: list[str] | None = None,

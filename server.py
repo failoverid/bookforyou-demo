@@ -35,10 +35,11 @@ SAMPLE_JSON_PATH = BASE_DIR / "data" / "sample.json"
 
 
 class RecommendRequest(BaseModel):
-    query_mode: Literal["catalog", "freetext", "sample"] = "catalog"
+    query_mode: Literal["catalog", "freetext", "sample", "tropes"] = "catalog"
     catalog_idxs: list[int] = Field(default_factory=lambda: [5622])
     synopsis: str = ""
     sample_qids: list[str] = Field(default_factory=lambda: ["Q1"])
+    tropes: list[str] = Field(default_factory=list)
     exec_mode: str = "precomputed"
     device: Literal["auto", "cpu", "cuda"] = "auto"
     lam: float = Field(default=0.5, ge=0.0, le=1.0)
@@ -291,6 +292,7 @@ def api_bootstrap():
             {"label": k, "synopsis": v} for k, v in FREETEXT_PRESETS.items()
         ],
         "sample_queries": sample_queries,
+        "top_tropes": eng.get_top_tropes(limit=40),
         "eval": eval_payload,
         "latency": latency_data,
         "human_study": {
@@ -336,6 +338,13 @@ def api_recommend(req: RecommendRequest):
                     mode=mode,
                     device=req.device,
                     use_cache=True,
+                )
+            elif req.query_mode == "tropes":
+                res = eng.recommend_tropes(
+                    req.tropes,
+                    lam=req.lam,
+                    top_k=req.top_k,
+                    pool_size=100,
                 )
             else:
                 mode = "bart_zeroshot" if req.exec_mode == "bart_zeroshot" else "precomputed"

@@ -41,10 +41,16 @@
         </div>
       </nav>
 
-      <button type="button" id="theme-toggle" class="theme-btn" aria-label="Ubah tema warna">
-        <span class="theme-icon" aria-hidden="true"></span>
-        <span class="theme-label">Mode Gelap</span>
-      </button>
+      <div class="header-actions">
+        <button type="button" id="open-shelf-btn" class="theme-btn" aria-label="Buka Rak Bacaan Saya">
+          <span>Rak Saya</span>
+          <span class="shelf-badge" id="shelf-count">0</span>
+        </button>
+        <button type="button" id="theme-toggle" class="theme-btn" aria-label="Ubah tema warna">
+          <span class="theme-icon" aria-hidden="true"></span>
+          <span class="theme-label">Mode Gelap</span>
+        </button>
+      </div>
     </div>
   </header>
 
@@ -64,6 +70,7 @@
 
               <div class="mode-pills" role="group" aria-label="Pilih sumber kueri">
                 <button type="button" class="mode-pill active" data-qmode="freetext">Tulis Sinopsis</button>
+                <button type="button" class="mode-pill" data-qmode="tropes">Racik Trope</button>
                 <button type="button" class="mode-pill" data-qmode="catalog">Pilih dari Katalog</button>
                 <button type="button" class="mode-pill" data-qmode="sample">Studi Kasus (5 Buku)</button>
               </div>
@@ -104,6 +111,17 @@
               <div id="sample-grid" class="preset-grid"></div>
             </div>
 
+            <!-- Mode D: Trope Blender (Webnovel / AO3 Tag Picker) -->
+            <div id="input-tropes" class="synopsis-input-wrap" hidden>
+              <div class="catalog-toolbar">
+                <div class="search-input-group">
+                  <input type="search" id="trope-picker-search" class="text-input" placeholder="Filter daftar trope (contoh: magic, enemies, mystery, school)...">
+                </div>
+                <span class="muted" id="selected-tropes-count">0 trope dipilih</span>
+              </div>
+              <div id="trope-picker-grid" class="trope-picker-grid"></div>
+            </div>
+
             <!-- Compact Settings & Primary Action -->
             <div class="input-action-bar">
               <div class="inline-settings">
@@ -124,6 +142,15 @@
                 Cari Rekomendasi
               </button>
             </div>
+          </section>
+
+          <!-- 1B. CURATED BOOKSTORE SHELF -->
+          <section class="curated-shelf" aria-label="Rak Kurasi Cepat">
+            <div class="curated-shelf-head">
+              <span class="eyebrow">Jelajah Cepat ala Toko Buku</span>
+              <span class="muted">Klik tema untuk langsung mengisi rak rekomendasi</span>
+            </div>
+            <div id="curated-shelf-row" class="curated-shelf-row"></div>
           </section>
 
           <div id="demo-status-banner" class="state-banner" hidden></div>
@@ -189,7 +216,13 @@
               <button type="button" class="subtab-btn" data-subpanel="sub-math">Bedah Perhitungan</button>
               <button type="button" class="subtab-btn" data-subpanel="sub-eval">Evaluasi Kueri</button>
             </div>
-            <div class="formula-hint" id="formula-caption">Skor = 0.50 x SBERT + 0.50 x ATO</div>
+            <div class="subtab-right">
+              <div class="mini-seg" id="layout-mode-group" role="group" aria-label="Layout kartu">
+                <button type="button" class="active" data-layout="grid">Etalase</button>
+                <button type="button" data-layout="list">Detail</button>
+              </div>
+              <div class="formula-hint" id="formula-caption">Skor = 0.50 x SBERT + 0.50 x ATO</div>
+            </div>
           </div>
 
           <p id="reorder-status" role="status" class="visually-hidden"></p>
@@ -509,6 +542,30 @@
         </form>
       </div>
       <div class="modal-body" id="book-modal-body"></div>
+      <div class="modal-footer-actions">
+        <button type="button" id="modal-find-similar-btn" class="btn-primary">Cari Buku Mirip Ini</button>
+        <button type="button" id="modal-bookmark-btn" class="btn-secondary">+ Simpan ke Rak</button>
+        <a id="modal-goodreads-link" class="btn-ghost" href="#" target="_blank" rel="noopener noreferrer">Lihat di Goodreads</a>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Native Personal Reading Shelf Modal -->
+  <dialog id="shelf-modal" closedby="any" aria-labelledby="shelf-modal-title">
+    <div class="modal-shell">
+      <div class="modal-head">
+        <div>
+          <div class="eyebrow">Koleksi Pribadi (Tersimpan di Browser)</div>
+          <h2 id="shelf-modal-title" class="modal-title">Rak Bacaan Saya</h2>
+        </div>
+        <div class="modal-head-btns">
+          <button type="button" id="clear-shelf-btn" class="btn-ghost btn-sm">Kosongkan</button>
+          <form method="dialog">
+            <button type="submit" class="btn-secondary" aria-label="Tutup rak">Tutup</button>
+          </form>
+        </div>
+      </div>
+      <div class="modal-body" id="shelf-modal-body"></div>
     </div>
   </dialog>
 
