@@ -41,6 +41,32 @@ python evaluate.py              # Stage 1b + 2 dan evaluasi leave-one-out, tulis
 | `evaluate.py` | SBERT, pool top-100, 8 sistem, metrik, Wilcoxon, bootstrap CI, sapuan lambda |
 | `bookforyou.py` | contoh hitung 5 buku |
 
+## 3. Aplikasi Web Modern (FastAPI), Demo Streamlit, Benchmark Latensi, dan Human Proofing
+
+Setelah pipeline data dan model tersedia (atau langsung dari artefak yang ada di repo):
+
+```bash
+pip install -r requirements.txt
+python export_catalog.py          # ekspor 22.656 buku bersih ke data/catalog_clean.csv
+python benchmark_latency.py       # ukur latensi Live (CPU/GPU) vs Modular Fast vs Pre-computed -> results/latency.md
+python generate_human_study.py    # siapkan kit kuesioner blind A/B ke results/human_study/
+python server.py                  # jalankan Web Modern (FastAPI + UI Editorial) di http://127.0.0.1:8000
+streamlit run app.py              # opsi alternatif: antarmuka Streamlit di http://localhost:8501
+python analyze_human_study.py     # rekap & uji statistik hasil kuesioner responden (setelah responses.csv terisi)
+```
+
+| File Baru | Fungsi |
+|---|---|
+| `server.py` | Backend API FastAPI + penyaji frontend statis (`http://127.0.0.1:8000`) |
+| `web/` | Frontend web modern (`index.html`, `styles.css`, `app.js`): slider $\lambda$ 60fps, animasi urutan kartu, modal detail, grafik SVG, mode terang/gelap |
+| `export_catalog.py` | Ekspor `data/catalog_clean.csv` (`book_id`, `title`, `description`, `clean_tropes`, `n_ratings`) |
+| `engine.py` | Backend modular (`precomputed` 1 atau multi-buku, `modular_fast`, `closed_vocab`, `live` BART fine-tuned, `bart_zeroshot`, studi kasus `sample.json`, evaluasi per kueri) |
+| `benchmark_latency.py` | Benchmark latensi terukur lintas mode dan perangkat -> `results/latency.md` & `results/latency.json` |
+| `generate_human_study.py` | Pembuat kit uji *blind A/B* untuk 5 buku kueri (`results/human_study/`) |
+| `analyze_human_study.py` | Penghitung statistik responden & perbandingan dengan metrik *offline* |
+| `app.py` | Antarmuka web Streamlit (katalog 22.656 buku / multi-buku, sinopsis bebas, studi kasus `sample.json`, metrik evaluasi langsung, optimasi latensi, & Human Proofing) |
+| `docs/skenario_demo_video.md` | Naskah presentasi 5 babak berbasis angka aktual untuk rekaman video demo |
+
 ## Hasil (500 query test, K = 10, kandidat top-100)
 
 Detail lengkap, uji signifikansi, sapuan lambda, dan ambang relevansi ada di `results/eval.md`.

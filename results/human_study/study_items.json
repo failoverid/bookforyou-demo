@@ -1,0 +1,1144 @@
+{
+  "generated_at": "2026-12-12T10:36:14+07:00",
+  "queries": [
+    {
+      "query_id": "Q1",
+      "catalog_idx": 5622,
+      "book_id": "18172465",
+      "title": "A World Without Princes (The School for Good and Evil, #2)",
+      "theme": "Magic Academy / Fairy Tale Retelling",
+      "description_short": "After saving themselves and their fellow students from a life pitched against one another, Sophie and Agatha are back home again, living happily ever after. But life isn't exactly a fairytale. When Agatha secretly wishes she'd chosen a different happy ending with Prince Tedros, the gates to the School for Good and Evil open once again. But Good and Evil are no longer enemies and Princes and Princesses may not be...",
+      "description_full": "After saving themselves and their fellow students from a life pitched against one another, Sophie and Agatha are back home again, living happily ever after. But life isn't exactly a fairytale. When Agatha secretly wishes she'd chosen a different happy ending with Prince Tedros, the gates to the School for Good and Evil open once again. But Good and Evil are no longer enemies and Princes and Princesses may not be what they seem, as new bonds form and old ones shatter.",
+      "query_tags": [
+        "fantasy",
+        "young adult",
+        "fairy tale",
+        "retelling",
+        "fairytale",
+        "romance",
+        "fiction",
+        "magic",
+        "high fantasy",
+        "adventure",
+        "royalty",
+        "science fiction fantasy",
+        "paranormal"
+      ],
+      "list_a": [
+        {
+          "rank": 1,
+          "book_id": "17690486",
+          "title": "The School for Good and Evil (The School for Good and Evil, #1)",
+          "n_ratings": 1033,
+          "description_short": "\"The first kidnappings happened two hundred years before. Some years it was two boys taken, some years two girls, sometimes one of each. But if at first the choices seemed random, soon the pattern became clear. One was always beautiful and good, the child every parent wanted as their own. The other...",
+          "matched_tags": [
+            "adventure",
+            "fairy tale",
+            "fairytale",
+            "fantasy",
+            "fiction",
+            "high fantasy",
+            "magic",
+            "paranormal",
+            "retelling",
+            "romance",
+            "science fiction fantasy",
+            "young adult"
+          ],
+          "n_matched": 12,
+          "n_query_tags": 13
+        },
+        {
+          "rank": 2,
+          "book_id": "11720976",
+          "title": "The Sleeping Beauty (Five Hundred Kingdoms, #5)",
+          "n_ratings": 295,
+          "description_short": "With signs and traditions pointing to an all-out war set to break out among the kingdoms, Rosamund, the king's daughter, is \"playing dead\" as two princes show up at the palace intent on waking her with a kiss. But, as the two of them start to fight it out, Rosa's godmother cuts them all short and...",
+          "matched_tags": [
+            "adventure",
+            "fairy tale",
+            "fairytale",
+            "fantasy",
+            "fiction",
+            "high fantasy",
+            "magic",
+            "paranormal",
+            "retelling",
+            "romance",
+            "royalty",
+            "science fiction fantasy",
+            "young adult"
+          ],
+          "n_matched": 13,
+          "n_query_tags": 13
+        },
+        {
+          "rank": 3,
+          "book_id": "22546609",
+          "title": "Just Ella",
+          "n_ratings": 112,
+          "description_short": "The Cinderella legend gets a realistic twist in this enchantingly believable adventure from New York Timesbestselling author Margaret Peterson Haddix that Booklist calls \"provocative and entertaining.\" Ella dreams of going to the royal ball and marrying Prince Charming, just like every commoner in...",
+          "matched_tags": [
+            "adventure",
+            "fairy tale",
+            "fairytale",
+            "fantasy",
+            "fiction",
+            "high fantasy",
+            "magic",
+            "retelling",
+            "romance",
+            "royalty",
+            "science fiction fantasy",
+            "young adult"
+          ],
+          "n_matched": 12,
+          "n_query_tags": 13
+        },
+        {
+          "rank": 4,
+          "book_id": "10585958",
+          "title": "Princess of Glass (The Princesses of Westfalin, #2)",
+          "n_ratings": 446,
+          "description_short": "The engrossing companion novel to Princess of the Midnight Ball, with a wicked twist on Cinderella. Hoping to escape the troubles in her kingdom, Princess Poppy reluctantly agrees to take part in a royal exchange program, whereby young princes and princesses travel to each other's countries in the...",
+          "matched_tags": [
+            "adventure",
+            "fairy tale",
+            "fairytale",
+            "fantasy",
+            "fiction",
+            "high fantasy",
+            "magic",
+            "retelling",
+            "romance",
+            "royalty",
+            "science fiction fantasy",
+            "young adult"
+          ],
+          "n_matched": 12,
+          "n_query_tags": 13
+        },
+        {
+          "rank": 5,
+          "book_id": "7431362",
+          "title": "Beauty Sleep",
+          "n_ratings": 18,
+          "description_short": "\"ONCE UPON A TIME\" IS TIMELESS The Princess Aurore has had an unusual childhood. Cursed at birth, Aurore is fated to prick her finger at the age of sixteen and sleep for one hundred years -- until a prince awakens her with a kiss. So, to protect her, Aurore's loving parents forbid any task...",
+          "matched_tags": [
+            "adventure",
+            "fairy tale",
+            "fairytale",
+            "fantasy",
+            "fiction",
+            "magic",
+            "retelling",
+            "romance",
+            "royalty",
+            "science fiction fantasy",
+            "young adult"
+          ],
+          "n_matched": 11,
+          "n_query_tags": 13
+        }
+      ],
+      "list_b": [
+        {
+          "rank": 1,
+          "book_id": "17690486",
+          "title": "The School for Good and Evil (The School for Good and Evil, #1)",
+          "n_ratings": 1033,
+          "description_short": "\"The first kidnappings happened two hundred years before. Some years it was two boys taken, some years two girls, sometimes one of each. But if at first the choices seemed random, soon the pattern became clear. One was always beautiful and good, the child every parent wanted as their own. The other...",
+          "matched_tags": [
+            "adventure",
+            "fairy tale",
+            "fairytale",
+            "fantasy",
+            "fiction",
+            "high fantasy",
+            "magic",
+            "paranormal",
+            "retelling",
+            "romance",
+            "science fiction fantasy",
+            "young adult"
+          ],
+          "n_matched": 12,
+          "n_query_tags": 13
+        },
+        {
+          "rank": 2,
+          "book_id": "11823506",
+          "title": "Agatha Raisin and the Fairies of Fryfam (Agatha Raisin, #10)",
+          "n_ratings": 192,
+          "description_short": "When a fortune teller from a previous case informs Agatha Raisin that her destiny--and true love--lies in Norfolk, she promptly rents a cottage in the quaint village of Fryfam. No sooner does she arrive than strange things start happening. Random objects go missing from people's homes, and odd...",
+          "matched_tags": [
+            "fiction"
+          ],
+          "n_matched": 1,
+          "n_query_tags": 13
+        },
+        {
+          "rank": 3,
+          "book_id": "21473685",
+          "title": "Hex Hall (Hex Hall, #1)",
+          "n_ratings": 32,
+          "description_short": "On her 12th birthday, Sophie Mercer discovered that she was a witch. Three bumpy years later, after a prom-night spell gone horribly wrong, she's exiled to Hex Hall, an isolated reform school for wayward Prodigium, a.k.a. witches, faeries, and shapeshifters. By the end of her first day, Sophie has...",
+          "matched_tags": [
+            "adventure",
+            "fantasy",
+            "fiction",
+            "magic",
+            "paranormal",
+            "romance",
+            "young adult"
+          ],
+          "n_matched": 7,
+          "n_query_tags": 13
+        },
+        {
+          "rank": 4,
+          "book_id": "18659990",
+          "title": "La ultima princesa",
+          "n_ratings": 52,
+          "description_short": "A series of natural disasters has decimated the earth. Cut off from the rest of the world, England is a dark place. The sun rarely shines, food is scarce, and groups of criminals roam the woods, searching for prey. The people are growing restless. When a ruthless revolutionary sets out to overthrow...",
+          "matched_tags": [
+            "adventure",
+            "fantasy",
+            "fiction",
+            "paranormal",
+            "romance",
+            "royalty",
+            "young adult"
+          ],
+          "n_matched": 7,
+          "n_query_tags": 13
+        },
+        {
+          "rank": 5,
+          "book_id": "30971784",
+          "title": "Venturess (Mechanica, #2)",
+          "n_ratings": 148,
+          "description_short": "Happily ever after is just the beginning. Nicolette's Cinderella story is over, and she's finally living her own fairy tale happy ending. She's a successful inventor now, free of her horrible stepfamily, and content in her loving friendship with Caro, a palace servant, and Fin, the prince of...",
+          "matched_tags": [
+            "fairy tale",
+            "fairytale",
+            "fantasy",
+            "fiction",
+            "magic",
+            "retelling",
+            "young adult"
+          ],
+          "n_matched": 7,
+          "n_query_tags": 13
+        }
+      ]
+    },
+    {
+      "query_id": "Q2",
+      "catalog_idx": 10518,
+      "book_id": "31841182",
+      "title": "The Marriage Lie",
+      "theme": "Psychological Thriller / Suspense",
+      "description_short": "Even the perfect marriage has its dark side... Iris and Will's marriage is as close to perfect as it can be: a large house in a nice Atlanta neighborhood, rewarding careers and the excitement of trying for their first baby. But on the morning Will leaves for a business trip to Orlando, Iris's happy world comes to an abrupt halt. Another plane headed for Seattle has crashed into a field, killing everyone on board,...",
+      "description_full": "Even the perfect marriage has its dark side... Iris and Will's marriage is as close to perfect as it can be: a large house in a nice Atlanta neighborhood, rewarding careers and the excitement of trying for their first baby. But on the morning Will leaves for a business trip to Orlando, Iris's happy world comes to an abrupt halt. Another plane headed for Seattle has crashed into a field, killing everyone on board, and according to the airline, Will was one of the passengers on this plane. Grief-stricken and confused, Iris is convinced it all must be a huge misunderstanding. But as time passes and there is still no sign of Will, she reluctantly accepts that he is gone. Still, Iris needs answers. Why did Will lie about where he was going? What is in Seattle? And what else has he lied about? As Iris sets off on a desperate quest to find out what her husband was keeping from her, the answers she receives will shock her to her very core.",
+      "query_tags": [
+        "thriller",
+        "mystery",
+        "fiction",
+        "suspense",
+        "crime",
+        "adult",
+        "psychological thriller",
+        "contemporary"
+      ],
+      "list_a": [
+        {
+          "rank": 1,
+          "book_id": "17935740",
+          "title": "This Girl (Slammed, #3)",
+          "n_ratings": 197,
+          "description_short": "Colleen Hoover's New York Times bestselling Slammed series has brought countless readers to their knees with a whirlwind of love, passion and heartache. Layken and Will's love has managed to withstand the toughest of circumstances and the young lovers, now married, are beginning to feel safe and...",
+          "matched_tags": [
+            "adult",
+            "contemporary",
+            "fiction"
+          ],
+          "n_matched": 3,
+          "n_query_tags": 8
+        },
+        {
+          "rank": 2,
+          "book_id": "9716929",
+          "title": "Siren's Storm (Siren's Storm, #1)",
+          "n_ratings": 463,
+          "description_short": "Nothing has been the same for Will ever since what happened last summer. One day, on an ordinary sailing trip with his brother, there is a strange accident. When Will wakes up, he learns his brother has disappeared, presumed drowned. Worst of all, Will can't remember what happened--his family finds...",
+          "matched_tags": [
+            "fiction",
+            "mystery"
+          ],
+          "n_matched": 2,
+          "n_query_tags": 8
+        },
+        {
+          "rank": 3,
+          "book_id": "9042360",
+          "title": "Brother/Sister",
+          "n_ratings": 660,
+          "description_short": "Will and Asheley have a troubled past. Their father left them when they were little, and their mother has just been carted off to an alcohol treatment center. Now, they have the house to themselves, and an endless California summer stretching out before them. Through alternating perspectives, they...",
+          "matched_tags": [
+            "contemporary",
+            "crime",
+            "fiction",
+            "mystery",
+            "suspense",
+            "thriller"
+          ],
+          "n_matched": 6,
+          "n_query_tags": 8
+        },
+        {
+          "rank": 4,
+          "book_id": "26855393",
+          "title": "Always Will",
+          "n_ratings": 41,
+          "description_short": "Handsome twenty-eight-year-old Will Hallerman has finally had enough of the dating world--he's ready to find a wife and settle down. This announcement is catastrophic in Hannah Becker's world. After knowing Will her entire life and adoring him from afar since junior high school, she realizes her...",
+          "matched_tags": [
+            "adult",
+            "contemporary",
+            "fiction"
+          ],
+          "n_matched": 3,
+          "n_query_tags": 8
+        },
+        {
+          "rank": 5,
+          "book_id": "2551723",
+          "title": "Stranger's Bride (Kansas Brides, #1)",
+          "n_ratings": 104,
+          "description_short": "Nathan McClain is backed into a corner. Either he must marry, as dictated by his father's will, or he will lose the ranch that has been in his family for three generations. Angry and bitter about his choices, he seeks a woman who will join herself to him in name only. Desperate to escape her...",
+          "matched_tags": [],
+          "n_matched": 0,
+          "n_query_tags": 8
+        }
+      ],
+      "list_b": [
+        {
+          "rank": 1,
+          "book_id": "23647122",
+          "title": "Center of Gravity",
+          "n_ratings": 664,
+          "description_short": "The truth could cost her everything. Her whole life, Ava Carson has been sure of one thing: she doesn't measure up to her mother's expectations. So when Mitchell Carson sweeps into her life with his adorable son, the ready-made family seems like a dream come true. In the blink of an eye, she's...",
+          "matched_tags": [
+            "adult",
+            "contemporary",
+            "crime",
+            "fiction",
+            "mystery",
+            "psychological thriller",
+            "suspense",
+            "thriller"
+          ],
+          "n_matched": 8,
+          "n_query_tags": 8
+        },
+        {
+          "rank": 2,
+          "book_id": "36279190",
+          "title": "I Am Watching You",
+          "n_ratings": 7,
+          "description_short": "When Ella Longfield overhears two attractive young men flirting with teenage girls on a train, she thinks nothing of it--until she realises they are fresh out of prison and her maternal instinct is put on high alert. But just as she's decided to call for help, something stops her. The next day, she...",
+          "matched_tags": [
+            "adult",
+            "contemporary",
+            "crime",
+            "fiction",
+            "mystery",
+            "psychological thriller",
+            "suspense",
+            "thriller"
+          ],
+          "n_matched": 8,
+          "n_query_tags": 8
+        },
+        {
+          "rank": 3,
+          "book_id": "17933761",
+          "title": "The Silent Wife",
+          "n_ratings": 186,
+          "description_short": "A chilling psychological thriller portraying the disintegration of a relationship down to the deadliest point when murdering your husband suddenly makes perfect sense. Todd Gilbert and Jodie Brett are in a bad place in their relationship. They've been together for twenty-eight years, and with no...",
+          "matched_tags": [
+            "adult",
+            "contemporary",
+            "crime",
+            "fiction",
+            "mystery",
+            "psychological thriller",
+            "suspense",
+            "thriller"
+          ],
+          "n_matched": 8,
+          "n_query_tags": 8
+        },
+        {
+          "rank": 4,
+          "book_id": "35659486",
+          "title": "The Wife Between Us",
+          "n_ratings": 2,
+          "description_short": "\"The woman before . . . Vanessa and Richard fell deeply in love and were married for seven years - until he left her for another woman, someone younger and more desirable. She now spends her days immersed in painful memories, trying to decipher how it all went so wrong. Of course, she isn't...",
+          "matched_tags": [
+            "adult",
+            "contemporary",
+            "fiction",
+            "mystery",
+            "psychological thriller",
+            "suspense",
+            "thriller"
+          ],
+          "n_matched": 7,
+          "n_query_tags": 8
+        },
+        {
+          "rank": 5,
+          "book_id": "15723999",
+          "title": "Wait for Me (Against All Odds, #1)",
+          "n_ratings": 25,
+          "description_short": "A woman without a past... After a tragic accident left her with no memory, Kate Alexander struggled to fit in with a husband and world that didn't feel right. She's had no reason to question what friends and family have told her, not until her husband is suddenly killed and she finds a photo of a...",
+          "matched_tags": [
+            "adult",
+            "contemporary",
+            "crime",
+            "fiction",
+            "mystery",
+            "suspense",
+            "thriller"
+          ],
+          "n_matched": 7,
+          "n_query_tags": 8
+        }
+      ]
+    },
+    {
+      "query_id": "Q3",
+      "catalog_idx": 17008,
+      "book_id": "16068905",
+      "title": "Fangirl",
+      "theme": "YA Contemporary / Coming of Age",
+      "description_short": "From the author of theNew York Timesbestseller Eleanor & Park. A coming-of-age tale of fan fiction, family and first love. Cath is a Simon Snow fan. Okay, the whole world is a Simon Snow fan... But for Cath, being a fan is her life--and she's really good at it. She and her twin sister, Wren, ensconced themselves in the Simon Snow series when they were just kids; it's what got them through their mother leaving....",
+      "description_full": "From the author of theNew York Timesbestseller Eleanor & Park. A coming-of-age tale of fan fiction, family and first love. Cath is a Simon Snow fan. Okay, the whole world is a Simon Snow fan... But for Cath, being a fan is her life--and she's really good at it. She and her twin sister, Wren, ensconced themselves in the Simon Snow series when they were just kids; it's what got them through their mother leaving. Reading. Rereading. Hanging out in Simon Snow forums, writing Simon Snow fan fiction, dressing up like the characters for every movie premiere. Cath's sister has mostly grown away from fandom, but Cath can't let go. She doesn't want to. Now that they're going to college, Wren has told Cath she doesn't want to be roommates. Cath is on her own, completely outside of her comfort zone. She's got a surly roommate with a charming, always-around boyfriend, a fiction-writing professor who thinks fan fiction is the end of the civilized world, a handsome classmate who only wants to talk about words... And she can't stop worrying about her dad, who's loving and fragile and has never really been alone. For Cath, the question is: Can she do this? Can she make it without Wren holding her hand? Is she ready to start living her own life? Writing her own stories? And does she even want to move on if it means leaving Simon Snow behind?",
+      "query_tags": [
+        "young adult",
+        "contemporary",
+        "romance",
+        "fiction",
+        "realistic fiction",
+        "young adult contemporary",
+        "coming of age",
+        "high school",
+        "chick lit",
+        "family",
+        "contemporary ya",
+        "realistic",
+        "friendship",
+        "love"
+      ],
+      "list_a": [
+        {
+          "rank": 1,
+          "book_id": "26331793",
+          "title": "Carry on",
+          "n_ratings": 29,
+          "description_short": "Simon Snow is the worst chosen one who's ever been chosen That's what his roommate, Baz, says. And Baz might be evil and a vampire and a complete git, but he's probably right. Half the time Simon can't even make his wand work, and the other half, he sets something on fire. His mentor's avoiding...",
+          "matched_tags": [
+            "coming of age",
+            "contemporary",
+            "fiction",
+            "friendship",
+            "love",
+            "romance",
+            "young adult"
+          ],
+          "n_matched": 7,
+          "n_query_tags": 14
+        },
+        {
+          "rank": 2,
+          "book_id": "10518595",
+          "title": "Extraordinary",
+          "n_ratings": 131,
+          "description_short": "Phoebe finds herself drawn to Mallory, the strange new girl in school, and the two soon become as close as sisters. Then Mallory's magnetic older brother, Ryland, shows up during their junior year. Ryland has an immediate hold on Phoebe - but a dangerous hold, for she begins to question her...",
+          "matched_tags": [
+            "coming of age",
+            "contemporary",
+            "family",
+            "fiction",
+            "friendship",
+            "high school",
+            "romance",
+            "young adult"
+          ],
+          "n_matched": 8,
+          "n_query_tags": 14
+        },
+        {
+          "rank": 3,
+          "book_id": "26053",
+          "title": "Public Secrets",
+          "n_ratings": 9935,
+          "description_short": "From Nora Roberts, the incomparable New York Times bestselling author of Sanctuary and Montana Sky, comes a mesmerizing story of a woman trapped by a dangerous desire and threatened by a murderous secret, one of Nora Roberts's most popular novels. Emma. Beautiful, intelligent, radiantly talented,...",
+          "matched_tags": [
+            "chick lit",
+            "contemporary",
+            "family",
+            "fiction",
+            "romance"
+          ],
+          "n_matched": 5,
+          "n_query_tags": 14
+        },
+        {
+          "rank": 4,
+          "book_id": "1917132",
+          "title": "Again And Again",
+          "n_ratings": 308,
+          "description_short": "Snowbound, And Bound By DesireIn the midst of a blizzard, Caroline Morrow's coach is waylaid at an inn on the outskirts of a small village. More happy than annoyed at the unexpected stop, she basks in the warmth from a crackling fire, until a voice from the past sends a chill down her spine....",
+          "matched_tags": [
+            "fiction",
+            "romance"
+          ],
+          "n_matched": 2,
+          "n_query_tags": 14
+        },
+        {
+          "rank": 5,
+          "book_id": "11325001",
+          "title": "The Twilight Before Christmas (Drake Sisters, #2) (Christmas, #2)",
+          "n_ratings": 19,
+          "description_short": "Bestselling novelist Kate Drake is one of seven sisters gifted with amazing powers of witchcraft. Returning home in time for her northern California town's annual Christmas pageant, Kate catches the spirit of the season and decides to open a bookstore in a charming but run-down historic mill....",
+          "matched_tags": [
+            "chick lit",
+            "contemporary",
+            "family",
+            "fiction",
+            "love",
+            "romance"
+          ],
+          "n_matched": 6,
+          "n_query_tags": 14
+        }
+      ],
+      "list_b": [
+        {
+          "rank": 1,
+          "book_id": "13517338",
+          "title": "The Reece Malcolm List",
+          "n_ratings": 2574,
+          "description_short": "Things I know about Reece Malcolm: 1. She graduated from New York University. 2. She lives in or near Los Angeles. 3. Since her first novel was released, she's been on the New York Times bestseller list every week. 4. She likes strong coffee and bourbon. 5. She's my mother. Devan knows very little...",
+          "matched_tags": [
+            "chick lit",
+            "coming of age",
+            "contemporary",
+            "contemporary ya",
+            "family",
+            "fiction",
+            "friendship",
+            "high school",
+            "love",
+            "realistic",
+            "realistic fiction",
+            "romance",
+            "young adult",
+            "young adult contemporary"
+          ],
+          "n_matched": 14,
+          "n_query_tags": 14
+        },
+        {
+          "rank": 2,
+          "book_id": "20455230",
+          "title": "Wildlife",
+          "n_ratings": 25,
+          "description_short": "During a semester in the wilderness, sixteen-year-old Sib expects the tough outdoor education program and the horrors of dorm life, but friendship drama and an unexpected romance with popular Ben Capaldi? That will take some navigating. New girl Lou has zero interest in fitting in, or joining in....",
+          "matched_tags": [
+            "chick lit",
+            "coming of age",
+            "contemporary",
+            "contemporary ya",
+            "fiction",
+            "friendship",
+            "high school",
+            "love",
+            "realistic",
+            "realistic fiction",
+            "romance",
+            "young adult",
+            "young adult contemporary"
+          ],
+          "n_matched": 13,
+          "n_query_tags": 14
+        },
+        {
+          "rank": 3,
+          "book_id": "15701647",
+          "title": "Nick & Norah's Infinite Playlist",
+          "n_ratings": 73,
+          "description_short": "It all starts when Nick asks Norah to be his girlfriend for five minutes. He only needs five minutes to avoid his ex-girlfriend, who's just walked in to his band's show. With a new guy. And then, with one kiss, Nick and Norah are off on an adventure set against the backdrop of New York City - and...",
+          "matched_tags": [
+            "chick lit",
+            "coming of age",
+            "contemporary",
+            "contemporary ya",
+            "fiction",
+            "high school",
+            "love",
+            "realistic",
+            "realistic fiction",
+            "romance",
+            "young adult",
+            "young adult contemporary"
+          ],
+          "n_matched": 12,
+          "n_query_tags": 14
+        },
+        {
+          "rank": 4,
+          "book_id": "18822153",
+          "title": "First Love",
+          "n_ratings": 37,
+          "description_short": "This moving and remarkably inspiring tale of romance and adventure from bestselling author James Patterson will appeal to both teen and adult fans of his mega-hits Sundays at Tiffany'sand Suzanne's Diary for Nicholas.Alexandra \"Axi\" Moore is a \"good girl\": She studies hard, stays out of the...",
+          "matched_tags": [
+            "chick lit",
+            "coming of age",
+            "contemporary",
+            "family",
+            "fiction",
+            "friendship",
+            "high school",
+            "love",
+            "realistic fiction",
+            "romance",
+            "young adult",
+            "young adult contemporary"
+          ],
+          "n_matched": 12,
+          "n_query_tags": 14
+        },
+        {
+          "rank": 5,
+          "book_id": "22535451",
+          "title": "Vanishing Girls",
+          "n_ratings": 39,
+          "description_short": "New York Timesbestselling author Lauren Oliver delivers a gripping story perfect for fans of We Were Liarsand I Was Here, about two sisters inexorably altered by a terrible accident. Dara and Nick used to be inseparable, but that was before the accident that left Dara's beautiful face scarred and...",
+          "matched_tags": [
+            "coming of age",
+            "contemporary",
+            "family",
+            "fiction",
+            "friendship",
+            "high school",
+            "realistic",
+            "realistic fiction",
+            "romance",
+            "young adult",
+            "young adult contemporary"
+          ],
+          "n_matched": 11,
+          "n_query_tags": 14
+        }
+      ]
+    },
+    {
+      "query_id": "Q4",
+      "catalog_idx": 4726,
+      "book_id": "23174274",
+      "title": "Glass Sword (Red Queen, #2)",
+      "theme": "YA High Fantasy / Magic / Royalty",
+      "description_short": "If there's one thing Mare Barrow knows, it's that she's different. Mare Barrow's blood is red--the color of common folk--but her Silver ability, the power to control lightning, has turned her into a weapon that the royal court tries to control. The crown calls her an impossibility, a fake, but as she makes her escape from Maven, the prince--the friend--who betrayed her, Mare uncovers something startling: she is not...",
+      "description_full": "If there's one thing Mare Barrow knows, it's that she's different. Mare Barrow's blood is red--the color of common folk--but her Silver ability, the power to control lightning, has turned her into a weapon that the royal court tries to control. The crown calls her an impossibility, a fake, but as she makes her escape from Maven, the prince--the friend--who betrayed her, Mare uncovers something startling: she is not the only one of her kind. Pursued by Maven, now a vindictive king, Mare sets out to find and recruit other Red-and-Silver fighters to join in the struggle against her oppressors. But Mare finds herself on a deadly path, at risk of becoming exactly the kind of monster she is trying to defeat. Will she shatter under the weight of the lives that are the cost of rebellion? Or have treachery and betrayal hardened her forever? The electrifying next installment in the Red Queen series escalates the struggle between the growing rebel army and the blood-segregated world they've always known--and pits Mare against the darkness that has grown in her soul.",
+      "query_tags": [
+        "fantasy",
+        "young adult",
+        "romance",
+        "magic",
+        "high fantasy",
+        "adventure",
+        "fiction",
+        "science fiction fantasy",
+        "royalty",
+        "action",
+        "paranormal",
+        "epic fantasy",
+        "love triangle",
+        "love"
+      ],
+      "list_a": [
+        {
+          "rank": 1,
+          "book_id": "24243406",
+          "title": "Red Queen (Red Queen, #1)",
+          "n_ratings": 1484,
+          "description_short": "This is a world divided by blood - red or silver. The Reds are commoners, ruled by a Silver elite in possession of god-like superpowers. And to Mare Barrow, a seventeen-year-old Red girl from the poverty-stricken Stilts, it seems like nothing will ever change. That is, until she finds herself...",
+          "matched_tags": [
+            "action",
+            "adventure",
+            "fantasy",
+            "fiction",
+            "high fantasy",
+            "love",
+            "love triangle",
+            "magic",
+            "paranormal",
+            "romance",
+            "royalty",
+            "science fiction fantasy",
+            "young adult"
+          ],
+          "n_matched": 13,
+          "n_query_tags": 14
+        },
+        {
+          "rank": 2,
+          "book_id": "35908454",
+          "title": "King's Cage (Red Queen 3)",
+          "n_ratings": 57,
+          "description_short": "In this breathless third installment to Victoria Aveyard's bestselling Red Queen series, allegiances are tested on every side. And when the Lightning Girl's spark is gone, who will light the way for the rebellion? Mare Barrow is a prisoner, powerless without her lightning, tormented by her lethal...",
+          "matched_tags": [
+            "action",
+            "adventure",
+            "fantasy",
+            "fiction",
+            "high fantasy",
+            "love triangle",
+            "magic",
+            "paranormal",
+            "romance",
+            "royalty",
+            "science fiction fantasy",
+            "young adult"
+          ],
+          "n_matched": 12,
+          "n_query_tags": 14
+        },
+        {
+          "rank": 3,
+          "book_id": "16107577",
+          "title": "The Girl of Fire and Thorns (Fire and Thorns, #1)",
+          "n_ratings": 69,
+          "description_short": "34 chapters 12 hours 11 minutes Once a century, one person is chosen for greatness. Elisa is the chosen one. But she is also the younger of two princesses, the one who has never done anything remarkable. She can't see how she ever will. Now, on her sixteenth birthday, she has become the secret wife...",
+          "matched_tags": [
+            "action",
+            "adventure",
+            "fantasy",
+            "fiction",
+            "high fantasy",
+            "love",
+            "love triangle",
+            "magic",
+            "paranormal",
+            "romance",
+            "royalty",
+            "science fiction fantasy",
+            "young adult"
+          ],
+          "n_matched": 13,
+          "n_query_tags": 14
+        },
+        {
+          "rank": 4,
+          "book_id": "13542436",
+          "title": "The Mage's Daughter",
+          "n_ratings": 13,
+          "description_short": "Lynn Kurland's trilogy of love, intrigue, and fantastic destiny continues as a female mercenary fights for her life, her future, and the one man who can save her... Darkness in the kingdom... Neroche is under assault by a magic that has stripped its king of his powers and unleashed nightmarish...",
+          "matched_tags": [
+            "action",
+            "adventure",
+            "epic fantasy",
+            "fantasy",
+            "fiction",
+            "high fantasy",
+            "love",
+            "magic",
+            "paranormal",
+            "romance",
+            "royalty",
+            "science fiction fantasy",
+            "young adult"
+          ],
+          "n_matched": 13,
+          "n_query_tags": 14
+        },
+        {
+          "rank": 5,
+          "book_id": "21570318",
+          "title": "Crimson Bound",
+          "n_ratings": 13390,
+          "description_short": "When Rachelle was fifteen she was good--apprenticed to her aunt and in training to protect her village from dark magic. But she was also reckless-- straying from the forest path in search of a way to free her world from the threat of eternal darkness. After an illicit meeting goes dreadfully wrong,...",
+          "matched_tags": [
+            "action",
+            "adventure",
+            "fantasy",
+            "fiction",
+            "high fantasy",
+            "love triangle",
+            "magic",
+            "paranormal",
+            "romance",
+            "royalty",
+            "science fiction fantasy",
+            "young adult"
+          ],
+          "n_matched": 12,
+          "n_query_tags": 14
+        }
+      ],
+      "list_b": [
+        {
+          "rank": 1,
+          "book_id": "35908454",
+          "title": "King's Cage (Red Queen 3)",
+          "n_ratings": 57,
+          "description_short": "In this breathless third installment to Victoria Aveyard's bestselling Red Queen series, allegiances are tested on every side. And when the Lightning Girl's spark is gone, who will light the way for the rebellion? Mare Barrow is a prisoner, powerless without her lightning, tormented by her lethal...",
+          "matched_tags": [
+            "action",
+            "adventure",
+            "fantasy",
+            "fiction",
+            "high fantasy",
+            "love triangle",
+            "magic",
+            "paranormal",
+            "romance",
+            "royalty",
+            "science fiction fantasy",
+            "young adult"
+          ],
+          "n_matched": 12,
+          "n_query_tags": 14
+        },
+        {
+          "rank": 2,
+          "book_id": "24243406",
+          "title": "Red Queen (Red Queen, #1)",
+          "n_ratings": 1484,
+          "description_short": "This is a world divided by blood - red or silver. The Reds are commoners, ruled by a Silver elite in possession of god-like superpowers. And to Mare Barrow, a seventeen-year-old Red girl from the poverty-stricken Stilts, it seems like nothing will ever change. That is, until she finds herself...",
+          "matched_tags": [
+            "action",
+            "adventure",
+            "fantasy",
+            "fiction",
+            "high fantasy",
+            "love",
+            "love triangle",
+            "magic",
+            "paranormal",
+            "romance",
+            "royalty",
+            "science fiction fantasy",
+            "young adult"
+          ],
+          "n_matched": 13,
+          "n_query_tags": 14
+        },
+        {
+          "rank": 3,
+          "book_id": "26072627",
+          "title": "Red Queen Collection: Red Queen, Glass Sword, Queen Song, Steel Scars (Red Queen, #1, #2, #0.1, #0.2)",
+          "n_ratings": 443,
+          "description_short": "Gracelingmeets The Selectionin Victoria Aveyard's #1 New York Timesbestselling fantasy series about seventeen-year-old Mare, a common girl whose latent magical powers draw her into the dangerous world of the elite ruling class. Will her power save her or condemn her? The first two novels in the...",
+          "matched_tags": [
+            "fantasy",
+            "fiction",
+            "magic",
+            "romance",
+            "young adult"
+          ],
+          "n_matched": 5,
+          "n_query_tags": 14
+        },
+        {
+          "rank": 4,
+          "book_id": "1541217",
+          "title": "Divine Evil",
+          "n_ratings": 3,
+          "description_short": "A decade ago, sculptor Clare Kimball fled Emmitsboro, Maryland, to take the art world by storm. Now she's celebrated as the artist of her generation. But no amount of success can eclipse the nightmares that haunt her--or the memories of her father's suicide. Just as her star is shining brighter...",
+          "matched_tags": [
+            "fiction",
+            "paranormal",
+            "romance"
+          ],
+          "n_matched": 3,
+          "n_query_tags": 14
+        },
+        {
+          "rank": 5,
+          "book_id": "36084392",
+          "title": "A Conjuring of Light (Shades of Magic, #3)",
+          "n_ratings": 7,
+          "description_short": "Witness the fate of beloved heroes - and enemies. THE BALANCE OF POWER HAS FINALLY TIPPED... The precarious equilibrium among four Londons has reached its breaking point. Once brimming with the red vivacity of magic, darkness casts a shadow over the Maresh Empire, leaving a space for another London...",
+          "matched_tags": [
+            "action",
+            "adventure",
+            "epic fantasy",
+            "fantasy",
+            "fiction",
+            "high fantasy",
+            "magic",
+            "paranormal",
+            "romance",
+            "science fiction fantasy",
+            "young adult"
+          ],
+          "n_matched": 11,
+          "n_query_tags": 14
+        }
+      ]
+    },
+    {
+      "query_id": "Q5",
+      "catalog_idx": 21194,
+      "book_id": "18190208",
+      "title": "The Witch Hunter (The Witch Hunter, #1)",
+      "theme": "Historical Fantasy / Witch",
+      "description_short": "The magic and suspense of Gracelingmeet the political intrigue and unrest of Game of Thronesin this riveting fantasy debut. Your greatest enemy isn't what you fight, but what you fear. Elizabeth Grey is one of the king's best witch hunters, devoted to rooting out witchcraft and doling out justice. But when she's accused of being a witch herself, Elizabeth is arrested and sentenced to burn at the stake. Salvation...",
+      "description_full": "The magic and suspense of Gracelingmeet the political intrigue and unrest of Game of Thronesin this riveting fantasy debut. Your greatest enemy isn't what you fight, but what you fear. Elizabeth Grey is one of the king's best witch hunters, devoted to rooting out witchcraft and doling out justice. But when she's accused of being a witch herself, Elizabeth is arrested and sentenced to burn at the stake. Salvation comes from a man she thought was her enemy. Nicholas Perevil, the most powerful and dangerous wizard in the kingdom, offers her a deal: he will save her from execution if she can break the deadly curse that's been laid upon him. But Nicholas and his followers know nothing of Elizabeth's witch hunting past--if they find out, the stake will be the least of her worries. And as she's thrust into the magical world of witches, ghosts, pirates, and one all-too-handsome healer, Elizabeth is forced to redefine her ideas of right and wrong, of friends and enemies, and of love and hate. Virginia Boecker weaves a riveting tale of magic, betrayal, and sacrifice in this unforgettable fantasy debut.",
+      "query_tags": [
+        "fantasy",
+        "young adult",
+        "witch",
+        "magic",
+        "romance",
+        "high fantasy",
+        "adventure",
+        "fiction",
+        "paranormal",
+        "science fiction fantasy",
+        "action",
+        "royalty",
+        "historical fiction",
+        "historical"
+      ],
+      "list_a": [
+        {
+          "rank": 1,
+          "book_id": "27161833",
+          "title": "The King Slayer (The Witch Hunter, #2)",
+          "n_ratings": 1249,
+          "description_short": "\"I think, in time, you'll either be my greatest mistake or my greatest victory.\" Former witch hunter Elizabeth Grey is hiding within the magically protected village of Harrow, evading the price put on her head by Lord Blackwell, the usurper king of Anglia. Their last encounter left Blackwell...",
+          "matched_tags": [
+            "action",
+            "adventure",
+            "fantasy",
+            "fiction",
+            "high fantasy",
+            "historical",
+            "historical fiction",
+            "magic",
+            "paranormal",
+            "romance",
+            "royalty",
+            "witch",
+            "young adult"
+          ],
+          "n_matched": 13,
+          "n_query_tags": 14
+        },
+        {
+          "rank": 2,
+          "book_id": "5961418",
+          "title": "Princess Ben",
+          "n_ratings": 300,
+          "description_short": "Catherine Gilbert Murdock's talents for storytelling and creating strong female characters take a fresh turn in this spirited and sophisticated fairy tale. Benevolence is not your typical princess. With her parents lost to assassins, Princess Ben ends up under the thumb of the conniving Queen...",
+          "matched_tags": [
+            "action",
+            "adventure",
+            "fantasy",
+            "fiction",
+            "high fantasy",
+            "historical",
+            "historical fiction",
+            "magic",
+            "paranormal",
+            "romance",
+            "royalty",
+            "science fiction fantasy",
+            "witch",
+            "young adult"
+          ],
+          "n_matched": 14,
+          "n_query_tags": 14
+        },
+        {
+          "rank": 3,
+          "book_id": "13542436",
+          "title": "The Mage's Daughter",
+          "n_ratings": 13,
+          "description_short": "Lynn Kurland's trilogy of love, intrigue, and fantastic destiny continues as a female mercenary fights for her life, her future, and the one man who can save her... Darkness in the kingdom... Neroche is under assault by a magic that has stripped its king of his powers and unleashed nightmarish...",
+          "matched_tags": [
+            "action",
+            "adventure",
+            "fantasy",
+            "fiction",
+            "high fantasy",
+            "historical",
+            "magic",
+            "paranormal",
+            "romance",
+            "royalty",
+            "science fiction fantasy",
+            "witch",
+            "young adult"
+          ],
+          "n_matched": 13,
+          "n_query_tags": 14
+        },
+        {
+          "rank": 4,
+          "book_id": "12357579",
+          "title": "Dragonswood (Wilde Island Chronicles, #2)",
+          "n_ratings": 128,
+          "description_short": "On Wilde Island, there is no peace between dragons, fairies, and humans. Wilde Island is in an uproar over the recent death of its king. As the uneasy pact between dragons, fairies, and humans begins to fray, the royal witch hunter with a hidden agenda begins a vengeful quest to burn girls...",
+          "matched_tags": [
+            "adventure",
+            "fantasy",
+            "fiction",
+            "high fantasy",
+            "historical",
+            "historical fiction",
+            "magic",
+            "paranormal",
+            "romance",
+            "science fiction fantasy",
+            "witch",
+            "young adult"
+          ],
+          "n_matched": 12,
+          "n_query_tags": 14
+        },
+        {
+          "rank": 5,
+          "book_id": "7888162",
+          "title": "Plain Kate",
+          "n_ratings": 32,
+          "description_short": "Plain Kate lives in a world of superstitions and curses, where a song can heal a wound and a shadow can work deep magic. As the wood-carver's daughter, Kate held a carving knife before a spoon, and her wooden charms are so fine that some even call her \"witch-blade\"--a dangerous nickname in a town...",
+          "matched_tags": [
+            "action",
+            "adventure",
+            "fantasy",
+            "fiction",
+            "high fantasy",
+            "historical",
+            "historical fiction",
+            "magic",
+            "paranormal",
+            "science fiction fantasy",
+            "witch",
+            "young adult"
+          ],
+          "n_matched": 12,
+          "n_query_tags": 14
+        }
+      ],
+      "list_b": [
+        {
+          "rank": 1,
+          "book_id": "27161833",
+          "title": "The King Slayer (The Witch Hunter, #2)",
+          "n_ratings": 1249,
+          "description_short": "\"I think, in time, you'll either be my greatest mistake or my greatest victory.\" Former witch hunter Elizabeth Grey is hiding within the magically protected village of Harrow, evading the price put on her head by Lord Blackwell, the usurper king of Anglia. Their last encounter left Blackwell...",
+          "matched_tags": [
+            "action",
+            "adventure",
+            "fantasy",
+            "fiction",
+            "high fantasy",
+            "historical",
+            "historical fiction",
+            "magic",
+            "paranormal",
+            "romance",
+            "royalty",
+            "witch",
+            "young adult"
+          ],
+          "n_matched": 13,
+          "n_query_tags": 14
+        },
+        {
+          "rank": 2,
+          "book_id": "26077440",
+          "title": "The Healer (The Witch Hunter #0.5)",
+          "n_ratings": 7,
+          "description_short": "Don't miss this bewitching novella, set in the world ofThe Witch Hunter. John Raleigh, one of the youngest and most talented magical healers in all of Anglia, can relieve any ailment except, perhaps, his own broken heart. Since the deaths of his mother and sister who burned at the stake for...",
+          "matched_tags": [
+            "fantasy",
+            "high fantasy",
+            "historical",
+            "magic",
+            "witch",
+            "young adult"
+          ],
+          "n_matched": 6,
+          "n_query_tags": 14
+        },
+        {
+          "rank": 3,
+          "book_id": "17333180",
+          "title": "Magic Triumphs (Kate Daniels, #10)",
+          "n_ratings": 219,
+          "description_short": "Mercenary Kate Daniels must risk all to protect everything she holds dear in this epic, can't-miss entry in the thrilling #1 New York Timesbestselling urban fantasy series. Kate has come a long way from her origins as a loner taking care of paranormal problems in post-Shift Atlanta. She's made...",
+          "matched_tags": [
+            "adventure",
+            "fantasy",
+            "fiction",
+            "magic",
+            "paranormal",
+            "romance",
+            "science fiction fantasy",
+            "witch"
+          ],
+          "n_matched": 8,
+          "n_query_tags": 14
+        },
+        {
+          "rank": 4,
+          "book_id": "25648141",
+          "title": "Clockwork Prince (The Infernal Devices, #2)",
+          "n_ratings": 179,
+          "description_short": "In the magical underworld of Victorian London, Tessa Gray has at last found safety with the Shadowhunters. But that safety proves fleeting when rogue forces in the Clave plot to see her protector, Charlotte, replaced as head of the Institute. If Charlotte loses her position, Tessa will be out on...",
+          "matched_tags": [
+            "action",
+            "adventure",
+            "fantasy",
+            "fiction",
+            "historical",
+            "historical fiction",
+            "magic",
+            "paranormal",
+            "romance",
+            "science fiction fantasy",
+            "young adult"
+          ],
+          "n_matched": 11,
+          "n_query_tags": 14
+        },
+        {
+          "rank": 5,
+          "book_id": "11470546",
+          "title": "Bloodspell (The Cruentus Curse, #1)",
+          "n_ratings": 52,
+          "description_short": "The spell was simple ... CRUENTUS PROTECTUM. Defend the Blood. But what do you do if your blood is your enemy? Victoria Warrick has always known she was different. An outcast at school, she is no stranger to adversity. But when she receives an old journal for her seventeenth birthday, nothing...",
+          "matched_tags": [
+            "fantasy",
+            "fiction",
+            "magic",
+            "paranormal",
+            "romance",
+            "witch",
+            "young adult"
+          ],
+          "n_matched": 7,
+          "n_query_tags": 14
+        }
+      ]
+    }
+  ]
+}

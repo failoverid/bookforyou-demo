@@ -1,0 +1,320 @@
+{
+  "generated_at": "2026-12-12T10:35:49+07:00",
+  "hardware": {
+    "cpu": "Intel(R) Core(TM) 5 210H",
+    "gpu": "NVIDIA GeForce RTX 3050 6GB Laptop GPU",
+    "cuda_available": true,
+    "torch_version": "2.6.0+cu124"
+  },
+  "catalog_size": 22656,
+  "vocab_size": 150,
+  "queries": [
+    {
+      "query_id": "Q1",
+      "catalog_idx": 5622,
+      "title": "A World Without Princes (The School for Good and Evil, #2)"
+    },
+    {
+      "query_id": "Q2",
+      "catalog_idx": 10518,
+      "title": "The Marriage Lie"
+    },
+    {
+      "query_id": "Q3",
+      "catalog_idx": 17008,
+      "title": "Fangirl"
+    },
+    {
+      "query_id": "Q4",
+      "catalog_idx": 4726,
+      "title": "Glass Sword (Red Queen, #2)"
+    },
+    {
+      "query_id": "Q5",
+      "catalog_idx": 21194,
+      "title": "The Witch Hunter (The Witch Hunter, #1)"
+    }
+  ],
+  "modes": [
+    {
+      "key": "live_cpu",
+      "label": "Live Inference (BART beam=4 + SBERT, CPU)",
+      "device": "CPU",
+      "n_queries": 5,
+      "mean_stage1a_ms": 1539.932,
+      "mean_stage1b_ms": 46.548,
+      "mean_stage2_ms": 0.585,
+      "mean_total_ms": 1587.065,
+      "median_total_ms": 1620.286,
+      "min_total_ms": 1151.756,
+      "max_total_ms": 1994.112,
+      "mean_total_s": 1.5871,
+      "per_query": [
+        {
+          "query_id": "Q1",
+          "title": "A World Without Princes (The School for Good and Evil, #2)",
+          "stage1a_ms": 1518.697,
+          "stage1b_embed_ms": 26.416,
+          "stage1b_search_ms": 1.137,
+          "stage1b_ms": 27.553,
+          "stage2_ms": 0.478,
+          "total_ms": 1546.729
+        },
+        {
+          "query_id": "Q2",
+          "title": "The Marriage Lie",
+          "stage1a_ms": 1104.469,
+          "stage1b_embed_ms": 45.381,
+          "stage1b_search_ms": 1.339,
+          "stage1b_ms": 46.72,
+          "stage2_ms": 0.568,
+          "total_ms": 1151.756
+        },
+        {
+          "query_id": "Q3",
+          "title": "Fangirl",
+          "stage1a_ms": 1935.321,
+          "stage1b_embed_ms": 56.35,
+          "stage1b_search_ms": 1.753,
+          "stage1b_ms": 58.103,
+          "stage2_ms": 0.689,
+          "total_ms": 1994.112
+        },
+        {
+          "query_id": "Q4",
+          "title": "Glass Sword (Red Queen, #2)",
+          "stage1a_ms": 1566.44,
+          "stage1b_embed_ms": 51.487,
+          "stage1b_search_ms": 1.739,
+          "stage1b_ms": 53.226,
+          "stage2_ms": 0.62,
+          "total_ms": 1620.286
+        },
+        {
+          "query_id": "Q5",
+          "title": "The Witch Hunter (The Witch Hunter, #1)",
+          "stage1a_ms": 1574.735,
+          "stage1b_embed_ms": 46.035,
+          "stage1b_search_ms": 1.103,
+          "stage1b_ms": 47.138,
+          "stage2_ms": 0.568,
+          "total_ms": 1622.441
+        }
+      ],
+      "speedup_vs_cpu_live": 1.0,
+      "reduction_vs_cpu_pct": 0.0,
+      "speedup_vs_gpu_live": 0.25,
+      "reduction_vs_gpu_pct": -304.5374
+    },
+    {
+      "key": "live_gpu",
+      "label": "Live Inference (BART beam=4 + SBERT, GPU)",
+      "device": "GPU (NVIDIA GeForce RTX 3050 6GB Laptop GPU)",
+      "n_queries": 5,
+      "mean_stage1a_ms": 383.808,
+      "mean_stage1b_ms": 8.107,
+      "mean_stage2_ms": 0.401,
+      "mean_total_ms": 392.316,
+      "median_total_ms": 440.02,
+      "min_total_ms": 297.241,
+      "max_total_ms": 450.083,
+      "mean_total_s": 0.3923,
+      "per_query": [
+        {
+          "query_id": "Q1",
+          "title": "A World Without Princes (The School for Good and Evil, #2)",
+          "stage1a_ms": 428.411,
+          "stage1b_embed_ms": 9.523,
+          "stage1b_search_ms": 1.52,
+          "stage1b_ms": 11.043,
+          "stage2_ms": 0.566,
+          "total_ms": 440.02
+        },
+        {
+          "query_id": "Q2",
+          "title": "The Marriage Lie",
+          "stage1a_ms": 290.204,
+          "stage1b_embed_ms": 5.658,
+          "stage1b_search_ms": 1.072,
+          "stage1b_ms": 6.73,
+          "stage2_ms": 0.307,
+          "total_ms": 297.241
+        },
+        {
+          "query_id": "Q3",
+          "title": "Fangirl",
+          "stage1a_ms": 438.747,
+          "stage1b_embed_ms": 5.884,
+          "stage1b_search_ms": 1.387,
+          "stage1b_ms": 7.271,
+          "stage2_ms": 0.365,
+          "total_ms": 446.383
+        },
+        {
+          "query_id": "Q4",
+          "title": "Glass Sword (Red Queen, #2)",
+          "stage1a_ms": 320.022,
+          "stage1b_embed_ms": 5.91,
+          "stage1b_search_ms": 1.565,
+          "stage1b_ms": 7.475,
+          "stage2_ms": 0.357,
+          "total_ms": 327.853
+        },
+        {
+          "query_id": "Q5",
+          "title": "The Witch Hunter (The Witch Hunter, #1)",
+          "stage1a_ms": 441.654,
+          "stage1b_embed_ms": 6.576,
+          "stage1b_search_ms": 1.441,
+          "stage1b_ms": 8.018,
+          "stage2_ms": 0.412,
+          "total_ms": 450.083
+        }
+      ],
+      "speedup_vs_cpu_live": 4.05,
+      "reduction_vs_cpu_pct": 75.2804,
+      "speedup_vs_gpu_live": 1.0,
+      "reduction_vs_gpu_pct": 0.0
+    },
+    {
+      "key": "modular_fast",
+      "label": "Modular Fast Free-Text (SBERT + k-NN, uncached, CUDA)",
+      "device": "CUDA",
+      "n_queries": 5,
+      "mean_stage1a_ms": 1.218,
+      "mean_stage1b_ms": 9.227,
+      "mean_stage2_ms": 0.436,
+      "mean_total_ms": 10.881,
+      "median_total_ms": 11.068,
+      "min_total_ms": 8.825,
+      "max_total_ms": 13.882,
+      "mean_total_s": 0.0109,
+      "per_query": [
+        {
+          "query_id": "Q1",
+          "title": "A World Without Princes (The School for Good and Evil, #2)",
+          "stage1a_ms": 1.057,
+          "stage1b_embed_ms": 10.541,
+          "stage1b_search_ms": 1.756,
+          "stage1b_ms": 12.297,
+          "stage2_ms": 0.528,
+          "total_ms": 13.882
+        },
+        {
+          "query_id": "Q2",
+          "title": "The Marriage Lie",
+          "stage1a_ms": 1.633,
+          "stage1b_embed_ms": 8.237,
+          "stage1b_search_ms": 1.143,
+          "stage1b_ms": 9.38,
+          "stage2_ms": 0.371,
+          "total_ms": 11.383
+        },
+        {
+          "query_id": "Q3",
+          "title": "Fangirl",
+          "stage1a_ms": 1.153,
+          "stage1b_embed_ms": 8.215,
+          "stage1b_search_ms": 1.318,
+          "stage1b_ms": 9.533,
+          "stage2_ms": 0.382,
+          "total_ms": 11.068
+        },
+        {
+          "query_id": "Q4",
+          "title": "Glass Sword (Red Queen, #2)",
+          "stage1a_ms": 1.117,
+          "stage1b_embed_ms": 6.687,
+          "stage1b_search_ms": 0.924,
+          "stage1b_ms": 7.611,
+          "stage2_ms": 0.518,
+          "total_ms": 9.246
+        },
+        {
+          "query_id": "Q5",
+          "title": "The Witch Hunter (The Witch Hunter, #1)",
+          "stage1a_ms": 1.13,
+          "stage1b_embed_ms": 6.416,
+          "stage1b_search_ms": 0.896,
+          "stage1b_ms": 7.312,
+          "stage2_ms": 0.383,
+          "total_ms": 8.825
+        }
+      ],
+      "speedup_vs_cpu_live": 145.86,
+      "reduction_vs_cpu_pct": 99.3144,
+      "speedup_vs_gpu_live": 36.06,
+      "reduction_vs_gpu_pct": 97.2265
+    },
+    {
+      "key": "precomputed",
+      "label": "Modular Pre-computed Lookup (Catalog)",
+      "device": "Lookup RAM",
+      "n_queries": 5,
+      "mean_stage1a_ms": 0.002,
+      "mean_stage1b_ms": 1.087,
+      "mean_stage2_ms": 0.437,
+      "mean_total_ms": 1.526,
+      "median_total_ms": 1.493,
+      "min_total_ms": 1.412,
+      "max_total_ms": 1.782,
+      "mean_total_s": 0.0015,
+      "per_query": [
+        {
+          "query_id": "Q1",
+          "title": "A World Without Princes (The School for Good and Evil, #2)",
+          "stage1a_ms": 0.002,
+          "stage1b_embed_ms": 0.001,
+          "stage1b_search_ms": 1.079,
+          "stage1b_ms": 1.08,
+          "stage2_ms": 0.446,
+          "total_ms": 1.528
+        },
+        {
+          "query_id": "Q2",
+          "title": "The Marriage Lie",
+          "stage1a_ms": 0.002,
+          "stage1b_embed_ms": 0.001,
+          "stage1b_search_ms": 1.045,
+          "stage1b_ms": 1.046,
+          "stage2_ms": 0.365,
+          "total_ms": 1.413
+        },
+        {
+          "query_id": "Q3",
+          "title": "Fangirl",
+          "stage1a_ms": 0.002,
+          "stage1b_embed_ms": 0.001,
+          "stage1b_search_ms": 1.008,
+          "stage1b_ms": 1.009,
+          "stage2_ms": 0.401,
+          "total_ms": 1.412
+        },
+        {
+          "query_id": "Q4",
+          "title": "Glass Sword (Red Queen, #2)",
+          "stage1a_ms": 0.002,
+          "stage1b_embed_ms": 0.001,
+          "stage1b_search_ms": 1.062,
+          "stage1b_ms": 1.063,
+          "stage2_ms": 0.428,
+          "total_ms": 1.493
+        },
+        {
+          "query_id": "Q5",
+          "title": "The Witch Hunter (The Witch Hunter, #1)",
+          "stage1a_ms": 0.003,
+          "stage1b_embed_ms": 0.001,
+          "stage1b_search_ms": 1.234,
+          "stage1b_ms": 1.235,
+          "stage2_ms": 0.544,
+          "total_ms": 1.782
+        }
+      ],
+      "speedup_vs_cpu_live": 1040.02,
+      "reduction_vs_cpu_pct": 99.9038,
+      "speedup_vs_gpu_live": 257.09,
+      "reduction_vs_gpu_pct": 99.611
+    }
+  ]
+}

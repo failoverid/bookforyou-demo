@@ -1,2 +1,10 @@
 torch
 transformers
+numpy
+pandas
+scipy
+scikit-learn
+streamlit
+plotly
+fastapi
+uvicorn

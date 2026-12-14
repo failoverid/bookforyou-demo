@@ -1,0 +1,35 @@
+{
+  "generated_at": "2026-12-12T10:36:14+07:00",
+  "queries": {
+    "Q1": {
+      "A": "BookForYou",
+      "B": "SBERT-Only",
+      "catalog_idx": 5622,
+      "book_title": "A World Without Princes (The School for Good and Evil, #2)"
+    },
+    "Q2": {
+      "A": "SBERT-Only",
+      "B": "BookForYou",
+      "catalog_idx": 10518,
+      "book_title": "The Marriage Lie"
+    },
+    "Q3": {
+      "A": "SBERT-Only",
+      "B": "BookForYou",
+      "catalog_idx": 17008,
+      "book_title": "Fangirl"
+    },
+    "Q4": {
+      "A": "BookForYou",
+      "B": "SBERT-Only",
+      "catalog_idx": 4726,
+      "book_title": "Glass Sword (Red Queen, #2)"
+    },
+    "Q5": {
+      "A": "BookForYou",
+      "B": "SBERT-Only",
+      "catalog_idx": 21194,
+      "book_title": "The Witch Hunter (The Witch Hunter, #1)"
+    }
+  }
+}
