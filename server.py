@@ -3,8 +3,12 @@
     python server.py
 """
 import csv
+import ctypes
 import io
 import json
+import os
+import platform
+import subprocess
 import threading
 from contextlib import asynccontextmanager
 from datetime import datetime
@@ -90,6 +94,130 @@ def _get_engine() -> BookForYouEngine:
     if not hasattr(app.state, "infer_lock"):
         app.state.infer_lock = threading.Lock()
     return eng
+
+
+_STATIC_HW_CACHE: dict | None = None
+
+
+def _get_static_hw_info() -> dict:
+    global _STATIC_HW_CACHE
+    if _STATIC_HW_CACHE is not None:
+        return _STATIC_HW_CACHE
+
+    cpu_name = platform.processor() or platform.machine() or "Unknown CPU"
+    gpus: list[dict] = []
+
+    if os.name == "nt":
+        try:
+            ps_cmd = (
+                "$cpu=(Get-CimInstance Win32_Processor | Select-Object -First 1 -ExpandProperty Name);"
+                "$gpus=@(Get-CimInstance Win32_VideoController | Select-Object Name,AdapterRAM);"
+                "@{cpu=$cpu;gpus=$gpus} | ConvertTo-Json -Compress"
+            )
+            out = subprocess.check_output(
+                ["powershell", "-NoProfile", "-Command", ps_cmd],
+                stderr=subprocess.DEVNULL,
+                text=True,
+                timeout=3,
+            ).strip()
+            if out:
+                parsed = json.loads(out)
+                if parsed.get("cpu"):
+                    cpu_name = str(parsed["cpu"]).strip()
+                raw_gpus = parsed.get("gpus") or []
+                if isinstance(raw_gpus, dict):
+                    raw_gpus = [raw_gpus]
+                for g in raw_gpus:
+                    name = str((g or {}).get("Name") or "").strip()
+                    if not name:
+                        continue
+                    low = name.lower()
+                    vendor = "NVIDIA" if "nvidia" in low else "AMD" if ("amd" in low or "radeon" in low) else "Intel" if "intel" in low else "Other"
+                    ram_bytes = (g or {}).get("AdapterRAM") or 0
+                    vram_gb = round(float(ram_bytes) / (1024 ** 3), 2) if ram_bytes else None
+                    gpus.append({"name": name, "vendor": vendor, "vram_gb": vram_gb})
+        except Exception:
+            pass
+
+    if not gpus and torch.cuda.is_available():
+        props = torch.cuda.get_device_properties(0)
+        gpus.append({
+            "name": torch.cuda.get_device_name(0),
+            "vendor": "NVIDIA",
+            "vram_gb": round(props.total_memory / (1024 ** 3), 2),
+        })
+
+    _STATIC_HW_CACHE = {
+        "os": f"{platform.system()} {platform.release()}",
+        "arch": platform.machine(),
+        "cpu_name": cpu_name,
+        "cpu_threads": os.cpu_count() or 1,
+        "gpus": gpus,
+    }
+    return _STATIC_HW_CACHE
+
+
+def _detect_hardware_specs() -> dict:
+    static = _get_static_hw_info()
+    ram_total_gb = None
+    ram_free_gb = None
+    ram_used_pct = None
+
+    if os.name == "nt":
+        class MEMORYSTATUSEX(ctypes.Structure):
+            _fields_ = [
+                ("dwLength", ctypes.c_ulong),
+                ("dwMemoryLoad", ctypes.c_ulong),
+                ("ullTotalPhys", ctypes.c_ulonglong),
+                ("ullAvailPhys", ctypes.c_ulonglong),
+                ("ullTotalPageFile", ctypes.c_ulonglong),
+                ("ullAvailPageFile", ctypes.c_ulonglong),
+                ("ullTotalVirtual", ctypes.c_ulonglong),
+                ("ullAvailVirtual", ctypes.c_ulonglong),
+                ("sullAvailExtendedVirtual", ctypes.c_ulonglong),
+            ]
+        try:
+            mem = MEMORYSTATUSEX()
+            mem.dwLength = ctypes.sizeof(MEMORYSTATUSEX)
+            if ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(mem)):
+                ram_total_gb = round(mem.ullTotalPhys / (1024 ** 3), 2)
+                ram_free_gb = round(mem.ullAvailPhys / (1024 ** 3), 2)
+                ram_used_pct = int(mem.dwMemoryLoad)
+        except Exception:
+            pass
+
+    has_cuda = torch.cuda.is_available()
+    has_mps = hasattr(torch.backends, "mps") and torch.backends.mps.is_available()
+    if has_cuda:
+        props = torch.cuda.get_device_properties(0)
+        backend = "CUDA (NVIDIA)"
+        active_compute = f"{torch.cuda.get_device_name(0)} ({round(props.total_memory / (1024 ** 3), 1)} GB VRAM)"
+        backend_note = "Akselerasi GPU NVIDIA CUDA aktif untuk inferensi SBERT & BART."
+    elif has_mps:
+        backend = "MPS (Apple Silicon)"
+        active_compute = "Apple GPU (MPS)"
+        backend_note = "Akselerasi Apple Metal aktif."
+    else:
+        backend = "CPU (PyTorch)"
+        active_compute = static["cpu_name"]
+        has_amd = any(g.get("vendor") == "AMD" for g in static["gpus"])
+        backend_note = (
+            "GPU AMD terdeteksi. Di Windows, PyTorch standar memakai CPU (AMD ROCm hanya tersedia di Linux; mode Precomputed tetap <10 ms)."
+            if has_amd
+            else "CUDA tidak tersedia; inferensi live berjalan di CPU (mode Precomputed tetap <10 ms)."
+        )
+
+    return {
+        **static,
+        "ram_total_gb": ram_total_gb,
+        "ram_free_gb": ram_free_gb,
+        "ram_used_pct": ram_used_pct,
+        "has_cuda": has_cuda,
+        "pytorch_version": torch.__version__,
+        "pytorch_backend": backend,
+        "active_compute": active_compute,
+        "backend_note": backend_note,
+    }
 
 
 def _parse_eval_md(md_text: str) -> dict[str, dict]:
@@ -287,6 +415,7 @@ def api_bootstrap():
         "vocab_size": len(eng.vocab),
         "has_cuda": torch.cuda.is_available(),
         "gpu_name": torch.cuda.get_device_name(0) if torch.cuda.is_available() else None,
+        "hardware": _detect_hardware_specs(),
         "demo_presets": enriched_presets,
         "freetext_presets": [
             {"label": k, "synopsis": v} for k, v in FREETEXT_PRESETS.items()
@@ -300,6 +429,11 @@ def api_bootstrap():
             "summary": _load_human_summary(eval_payload.get("json") or {}),
         },
     }
+
+
+@app.get("/api/hardware")
+def api_hardware():
+    return _detect_hardware_specs()
 
 
 @app.get("/api/search")

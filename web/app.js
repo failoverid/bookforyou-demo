@@ -987,6 +987,147 @@
     });
   }
 
+  // ---------- Animated Loading Progress & Skeletons ----------
+
+  let progressInterval = null;
+
+  function renderSkeletonCards(count = 4) {
+    const list = $("#rec-list");
+    if (!list || state.viewMode === "split") return;
+    clearNode(list);
+    for (let i = 0; i < count; i++) {
+      list.appendChild(
+        el(
+          "div",
+          { className: "skeleton-card", attrs: { "aria-hidden": "true" } },
+          el("div", { className: "skel-box skel-cover" }),
+          el("div", { className: "skel-box skel-line" }),
+          el("div", { className: "skel-box skel-line short" })
+        )
+      );
+    }
+  }
+
+  function startLoadingProgress(execMode) {
+    const bar = $("#loading-progress-bar");
+    const lbl = $("#progress-stage-label");
+    const timerEl = $("#progress-elapsed");
+    const steps = $$(".p-step");
+    if (!bar) return;
+
+    const stageLabels = [
+      "Menyiapkan kueri dan perangkat...",
+      `Mengekstrak trope (Stage 1A: ${execMode})...`,
+      "Menghitung kemiripan semantik SBERT (Stage 1B)...",
+      "Menggabungkan skor ATO + SBERT (Stage 2)...",
+    ];
+    const started = performance.now();
+    let stageIdx = 0;
+    bar.hidden = false;
+    showStatus("");
+
+    const applyStage = (idx) => {
+      if (lbl) lbl.textContent = stageLabels[idx] || stageLabels[0];
+      steps.forEach((s, si) => {
+        s.classList.toggle("done", si < idx);
+        s.classList.toggle("active", si === idx);
+      });
+    };
+
+    applyStage(0);
+    if (timerEl) timerEl.textContent = "0.0s";
+    renderSkeletonCards(4);
+
+    clearInterval(progressInterval);
+    progressInterval = setInterval(() => {
+      const elapsed = (performance.now() - started) / 1000;
+      if (timerEl) timerEl.textContent = `${elapsed.toFixed(1)}s`;
+      const nextStage = elapsed < 0.25 ? 0 : elapsed < 0.7 ? 1 : elapsed < 1.3 ? 2 : 3;
+      if (nextStage !== stageIdx) {
+        stageIdx = nextStage;
+        applyStage(stageIdx);
+      }
+    }, 100);
+  }
+
+  function stopLoadingProgress() {
+    clearInterval(progressInterval);
+    progressInterval = null;
+    const bar = $("#loading-progress-bar");
+    if (bar) bar.hidden = true;
+    $$(".p-step").forEach((s) => s.classList.remove("active", "done"));
+  }
+
+  // ---------- Realtime PC Hardware Specs ----------
+
+  function renderHardwareSpecs(hw) {
+    if (!hw) return;
+    const noteEl = $("#hw-backend-note");
+    const kpiEl = $("#hw-specs-kpis");
+    if (noteEl) noteEl.textContent = hw.backend_note || "";
+
+    const gpuSummary = (hw.gpus || []).length
+      ? hw.gpus.map((g) => `${g.name}${g.vram_gb ? ` (${g.vram_gb} GB)` : ""}`).join(" | ")
+      : "Tidak terdeteksi";
+    const ramText = hw.ram_total_gb
+      ? `${hw.ram_free_gb ?? "-"} GB bebas / ${hw.ram_total_gb} GB (${hw.ram_used_pct ?? "-"}% terpakai)`
+      : "-";
+
+    if (kpiEl) {
+      clearNode(kpiEl);
+      [
+        { label: "CPU", val: `${hw.cpu_name || "-"} (${hw.cpu_threads || "-"} threads)` },
+        { label: "RAM (Live)", val: ramText },
+        { label: "GPU Terdeteksi", val: gpuSummary },
+        { label: "Backend PyTorch", val: `${hw.pytorch_backend || "CPU"} (v${hw.pytorch_version || "-"})` },
+      ].forEach((k) => {
+        kpiEl.appendChild(
+          el("div", { className: "kpi-card" }, el("span", { className: "kpi-label", text: k.label }), el("span", { className: "kpi-val", text: k.val }))
+        );
+      });
+    }
+
+    const latRadios = $("#lat-device-radios");
+    if (latRadios && hw.has_cuda && !$('input[name="lat-dev"][value="cuda"]', latRadios)) {
+      latRadios.appendChild(
+        el(
+          "label",
+          { className: "radio-option" },
+          el("input", { attrs: { type: "radio", name: "lat-dev", value: "cuda" } }),
+          el("span", { text: "CUDA (GPU)" })
+        )
+      );
+    }
+
+    const hdrMeta = $("#header-meta");
+    if (hdrMeta && state.bootstrap) {
+      const boot = state.bootstrap;
+      const primaryGpu = (hw.gpus || [])[0]?.name || (hw.has_cuda ? "CUDA" : "CPU");
+      const ramBadge = hw.ram_total_gb ? `${Math.round(hw.ram_total_gb)} GB RAM` : "";
+      hdrMeta.textContent = `${fmtInt(boot.catalog_size)} buku | ${fmtInt(boot.vocab_size)} tropes | ${primaryGpu}${ramBadge ? ` | ${ramBadge}` : ""}`;
+    }
+  }
+
+  function initHardwareRefresh() {
+    const btn = $("#refresh-hw-btn");
+    if (!btn) return;
+    btn.addEventListener("click", async () => {
+      btn.disabled = true;
+      btn.textContent = "Membaca...";
+      try {
+        const res = await fetch("/api/hardware");
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const hw = await res.json();
+        renderHardwareSpecs(hw);
+      } catch (err) {
+        showStatus(`Gagal membaca spek perangkat: ${err.message}`, true);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Refresh Spek Live";
+      }
+    });
+  }
+
   // ---------- API: /api/recommend ----------
 
   async function fetchRecommend() {
@@ -1022,7 +1163,7 @@
       runBtn.disabled = true;
       runBtn.textContent = "Memproses...";
     }
-    showStatus("Menjalankan SBERT + ATO hybrid scoring...");
+    startLoadingProgress(payload.exec_mode);
 
     try {
       const res = await fetch("/api/recommend", {
@@ -1050,6 +1191,7 @@
     } catch (err) {
       showStatus(`Gagal mengambil rekomendasi: ${err.message}`, true);
     } finally {
+      stopLoadingProgress();
       state.isLoading = false;
       if (runBtn) {
         runBtn.disabled = false;
@@ -2227,6 +2369,7 @@
     initLiveEvalSlider();
     initModal();
     initShelfModal();
+    initHardwareRefresh();
     initLatencyRunner();
     initHumanStudyActions();
 
@@ -2240,6 +2383,7 @@
       if (hdrMeta) {
         hdrMeta.textContent = `${fmtInt(boot.catalog_size)} buku | ${fmtInt(boot.vocab_size)} tropes | ${boot.has_cuda ? boot.gpu_name || "CUDA" : "CPU"}`;
       }
+      if (boot.hardware) renderHardwareSpecs(boot.hardware);
 
       populateInputControls(boot);
       setQueryMode("freetext");

@@ -155,6 +155,23 @@
 
           <div id="demo-status-banner" class="state-banner" hidden></div>
 
+          <!-- Animated Progress Tracker -->
+          <div id="loading-progress-bar" class="progress-tracker" role="status" aria-live="polite" hidden>
+            <div class="progress-head">
+              <div class="progress-title-wrap">
+                <span class="spinner" aria-hidden="true"></span>
+                <strong id="progress-stage-label">Memproses rekomendasi...</strong>
+              </div>
+              <span class="progress-timer" id="progress-elapsed">0.0s</span>
+            </div>
+            <div class="progress-steps" id="progress-steps">
+              <span class="p-step" data-pstep="0">1. Menyiapkan Kueri</span>
+              <span class="p-step" data-pstep="1">2. Ekstraksi Trope (1A)</span>
+              <span class="p-step" data-pstep="2">3. SBERT Retrieval (1B)</span>
+              <span class="p-step" data-pstep="3">4. Late-Fusion ATO (2)</span>
+            </div>
+          </div>
+
           <!-- 2. SLIM STICKY FUSION BAR -->
           <div class="sticky-fusion-bar" aria-label="Kontrol bobot Late Fusion">
             <div class="fusion-slider-cluster">
@@ -333,6 +350,18 @@
     <section id="panel-latency" role="tabpanel" aria-labelledby="tab-latency" hidden="until-found">
       <div class="panel-inner">
         <div class="page-stack">
+          <div class="card" id="hw-specs-card">
+            <div class="section-head-row">
+              <div>
+                <div class="eyebrow">Deteksi Perangkat Real-Time</div>
+                <h2 class="section-title">Spesifikasi PC / Laptop Saat Ini</h2>
+                <p class="section-sub" id="hw-backend-note">Mendeteksi CPU, RAM, GPU (NVIDIA/AMD/Intel), dan backend PyTorch...</p>
+              </div>
+              <button type="button" id="refresh-hw-btn" class="btn-secondary">Refresh Spek Live</button>
+            </div>
+            <div class="kpi-strip" id="hw-specs-kpis"></div>
+          </div>
+
           <div class="card">
             <h2 class="section-title">Uji Perbandingan Latensi Langsung (Live vs Pre-computed)</h2>
             <p class="section-sub">

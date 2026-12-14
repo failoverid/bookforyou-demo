@@ -2067,3 +2067,132 @@ dialog::backdrop {
     min-width: 0;
   }
 }
+
+
+/* ==================== LOADING ANIMATIONS & SKELETONS ==================== */
+@keyframes bfy-spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes bfy-shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+.spinner {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2.5px solid var(--border-strong);
+  border-top-color: var(--accent);
+  animation: bfy-spin 0.75s linear infinite;
+  flex-shrink: 0;
+}
+
+.progress-tracker {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  padding: 0.9rem 1.05rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--accent);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+}
+
+.progress-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.progress-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 0.9rem;
+}
+
+.progress-timer {
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.progress-steps {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.45rem;
+}
+
+.p-step {
+  padding: 0.35rem 0.55rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface-soft);
+  color: var(--ink-muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-align: center;
+  transition: all 0.2s ease;
+}
+
+.p-step.active {
+  border-color: var(--accent);
+  background: var(--query-bg);
+  color: var(--query-ink);
+}
+
+.p-step.done {
+  border-color: var(--match-border);
+  background: var(--match-bg);
+  color: var(--match-ink);
+}
+
+.skeleton-card {
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.skel-box {
+  border-radius: 6px;
+  background: linear-gradient(
+    90deg,
+    var(--surface-alt) 25%,
+    var(--surface-soft) 50%,
+    var(--surface-alt) 75%
+  );
+  background-size: 200% 100%;
+  animation: bfy-shimmer 1.25s infinite linear;
+}
+
+.skel-cover {
+  width: 100%;
+  max-width: 175px;
+  aspect-ratio: 2 / 3;
+  margin: 0 auto;
+}
+
+.skel-line {
+  height: 14px;
+  width: 100%;
+}
+
+.skel-line.short {
+  width: 62%;
+}
+
+@media (max-width: 720px) {
+  .progress-steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
