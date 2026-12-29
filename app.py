@@ -318,74 +318,55 @@ def render_demo_tab(eng: BookForYouEngine) -> None:
         col_left, col_right = st.columns([1.45, 1.0], gap="large")
 
         with col_left:
+            has_bart_local = (BASE_DIR / "models" / "bart-tropes").exists()
             query_mode = st.radio(
-                "Mode Kueri",
+                "Query Source",
                 [
-                    "Pilih Buku dari Katalog (22.656 Buku)",
-                    "Sinopsis Bebas",
-                    "Studi Kasus Laporan (5 Buku — sample.json)",
+                    "Write Synopsis",
+                    "Blend Tropes",
+                    "Choose from Catalog",
                 ],
                 horizontal=True,
                 key="query_mode_radio",
             )
 
             selected_idxs: list[int] = []
+            selected_tropes: list[str] = []
             freetext_val: str = ""
-            sample_qids: list[str] = []
-            exec_mode: str = "precomputed"
+            exec_mode: str = "modular_fast"
             live_device: str = "cuda" if has_cuda else "cpu"
             trigger_live = False
 
-            if query_mode.startswith("Pilih Buku"):
-                source_mode = st.radio(
-                    "Sumber Pemilihan Buku",
-                    ["Skenario Preset Demo (5 Buku Held-Out)", "Cari di Seluruh Katalog (22.656 Buku)"],
-                    horizontal=True,
-                    key="catalog_source_radio",
+            if query_mode == "Choose from Catalog":
+                search_q = st.text_input(
+                    "Search Catalog Titles or Tropes",
+                    value="school",
+                    placeholder="Search titles or tropes across 22,656 books (e.g., red queen, witch, thriller)...",
+                    key="catalog_search_input",
                 )
-                if source_mode.startswith("Skenario Preset"):
-                    preset_options = {
-                        f"{p['query_id']} — {p['label']} ({p['theme']})": p["catalog_idx"]
-                        for p in DEMO_PRESETS
-                    }
-                    preset_labels = list(preset_options.keys())
-                    chosen_labels = st.multiselect(
-                        "Pilih 1 atau lebih Buku Demo (multi-buku digabung otomatis)",
-                        preset_labels,
-                        default=[preset_labels[0]],
-                        key="preset_books_ms",
-                    )
-                    selected_idxs = [preset_options[lbl] for lbl in chosen_labels]
+                hits = eng.search_catalog(search_q, limit=40)
+                if not hits:
+                    st.info("No matching books found. Try another keyword.")
                 else:
-                    search_q = st.text_input(
-                        "Cari Judul atau Trope Katalog",
-                        value="school",
-                        placeholder="Ketik kata kunci judul atau trope (contoh: red queen, witch, thriller)...",
-                        key="catalog_search_input",
+                    hit_map = {
+                        f"{h['title']} ({h['n_ratings']:,} ratings)": h["catalog_idx"]
+                        for h in hits
+                    }
+                    hit_labels = list(hit_map.keys())
+                    chosen_hits = st.multiselect(
+                        f"Select 1 or more Books ({len(hits)} top matches by ratings)",
+                        hit_labels,
+                        default=[hit_labels[0]],
+                        key="catalog_search_ms",
                     )
-                    hits = eng.search_catalog(search_q, limit=40)
-                    if not hits:
-                        st.info("Tidak ada buku yang cocok dengan kata kunci tersebut. Coba kata kunci lain.")
-                    else:
-                        hit_map = {
-                            f"{h['title']} ({h['n_ratings']:,} rating)": h["catalog_idx"]
-                            for h in hits
-                        }
-                        hit_labels = list(hit_map.keys())
-                        chosen_hits = st.multiselect(
-                            f"Pilih 1 atau lebih Buku dari Hasil ({len(hits)} teratas menurut rating)",
-                            hit_labels,
-                            default=[hit_labels[0]],
-                            key="catalog_search_ms",
-                        )
-                        selected_idxs = [hit_map[lbl] for lbl in chosen_hits]
+                    selected_idxs = [hit_map[lbl] for lbl in chosen_hits]
 
+                cat_exec_opts = ["Modular Pre-computed Lookup (Fast)"]
+                if has_bart_local:
+                    cat_exec_opts.append("Live Inference (Fine-tuned BART + SBERT)")
                 exec_label = st.radio(
-                    "Mode Eksekusi",
-                    [
-                        "Modular / Pre-computed Lookup (<0,1 dtk)",
-                        "Live Inference (BART Fine-tuned + SBERT)",
-                    ],
+                    "Extraction Method",
+                    cat_exec_opts,
                     horizontal=True,
                     key="cat_exec_radio",
                 )
@@ -395,48 +376,62 @@ def render_demo_tab(eng: BookForYouEngine) -> None:
                     c_dev, c_btn = st.columns([1.2, 1.0])
                     with c_dev:
                         dev_choices = ["GPU (CUDA)", "CPU"] if has_cuda else ["CPU"]
-                        dev_pick = st.radio("Perangkat Inferensi", dev_choices, horizontal=True, key="cat_live_dev")
+                        dev_pick = st.radio("Inference Device", dev_choices, horizontal=True, key="cat_live_dev")
                         live_device = "cuda" if dev_pick.startswith("GPU") else "cpu"
                     with c_btn:
                         st.write("")
                         trigger_live = st.button(
-                            "Jalankan Live Inference",
+                            "Run Live Inference",
                             type="primary",
                             width="stretch",
                             key="btn_cat_live",
                         )
 
-            elif query_mode == "Sinopsis Bebas":
+            elif query_mode == "Blend Tropes":
+                top_trope_items = eng.get_top_tropes(limit=150)
+                trope_names = [t["tag"] for t in top_trope_items]
+                default_tropes = [t for t in ["fantasy", "magic", "young adult"] if t in trope_names]
+                selected_tropes = st.multiselect(
+                    "Select 1 or more Tropes (150-Trope Vocabulary)",
+                    trope_names,
+                    default=default_tropes,
+                    key="blend_tropes_ms",
+                )
+                exec_mode = "trope_blender"
+
+            else:
                 c_pre, c_load = st.columns([2.2, 1.0])
                 with c_pre:
                     st.selectbox(
-                        "Contoh Sinopsis Cepat",
+                        "Quick Synopsis Examples",
                         list(FREETEXT_PRESETS.keys()),
                         key="ft_preset_choice",
                     )
                 with c_load:
                     st.write("")
                     st.button(
-                        "Muat Contoh",
+                        "Load Example",
                         on_click=_apply_freetext_preset,
                         width="stretch",
                         key="btn_load_ft_preset",
                     )
 
                 freetext_val = st.text_area(
-                    "Sinopsis Buku (Bahasa Inggris)",
+                    "Book Synopsis (English)",
                     height=130,
-                    placeholder="Tempel atau tulis sinopsis buku berbahasa Inggris (minimal 1-2 kalimat)...",
+                    placeholder="Paste or write a book synopsis in English (at least 1-2 sentences)...",
                     key="freetext_input",
                 )
+                ft_exec_opts = [
+                    "Modular Fast (SBERT + k-NN + Cache)",
+                    "Fast Closed-Vocab (Regex + SBERT Tag)",
+                ]
+                if has_bart_local:
+                    ft_exec_opts.append("Live Fine-tuned BART + SBERT")
+                ft_exec_opts.append("Live BART Zero-Shot (bart-large-mnli)")
                 exec_label = st.radio(
-                    "Mode Eksekusi Sinopsis Bebas",
-                    [
-                        "Modular Fast (SBERT + k-NN + Cache)",
-                        "Fast Closed-Vocab (Regex + SBERT Tag Match)",
-                        "Live BART Fine-tuned (models/bart-tropes)",
-                        "Live BART Zero-Shot (bart-large-mnli)",
-                    ],
+                    "Extraction Method",
+                    ft_exec_opts,
                     horizontal=True,
                     key="ft_exec_radio",
                 )
@@ -444,7 +439,7 @@ def render_demo_tab(eng: BookForYouEngine) -> None:
                     exec_mode = "modular_fast"
                 elif exec_label.startswith("Fast Closed-Vocab"):
                     exec_mode = "closed_vocab"
-                elif exec_label.startswith("Live BART Fine-tuned"):
+                elif exec_label.startswith("Live Fine-tuned BART"):
                     exec_mode = "live"
                 else:
                     exec_mode = "bart_zeroshot"
@@ -453,46 +448,15 @@ def render_demo_tab(eng: BookForYouEngine) -> None:
                     c_dev, c_btn = st.columns([1.2, 1.0])
                     with c_dev:
                         dev_choices = ["GPU (CUDA)", "CPU"] if has_cuda else ["CPU"]
-                        dev_pick = st.radio("Perangkat Inferensi", dev_choices, horizontal=True, key="ft_live_dev")
+                        dev_pick = st.radio("Inference Device", dev_choices, horizontal=True, key="ft_live_dev")
                         live_device = "cuda" if dev_pick.startswith("GPU") else "cpu"
                     with c_btn:
                         st.write("")
                         trigger_live = st.button(
-                            "Jalankan Live Inference",
+                            "Run Live Inference",
                             type="primary",
                             width="stretch",
                             key="btn_ft_live",
-                        )
-            else:
-                sdata = eng.load_sample_dataset()
-                q_opts = list(sdata["queries"].keys())
-                sample_qids = st.multiselect(
-                    "Pilih Buku Kueri Studi Kasus (bisa pilih Q1, Q2, atau keduanya)",
-                    q_opts,
-                    default=["Q1"],
-                    format_func=lambda q: f"{q} — {sdata['queries'][q]['description'][:65]}...",
-                    key="sample_qids_ms",
-                )
-                sample_exec = st.radio(
-                    "Sumber Trope Studi Kasus",
-                    ["Pre-computed (t_q laporan)", "Live BART Zero-Shot (bart-large-mnli)"],
-                    horizontal=True,
-                    key="sample_exec_radio",
-                )
-                exec_mode = "precomputed" if sample_exec.startswith("Pre-computed") else "bart_zeroshot"
-                if exec_mode == "bart_zeroshot":
-                    c_dev, c_btn = st.columns([1.2, 1.0])
-                    with c_dev:
-                        dev_choices = ["GPU (CUDA)", "CPU"] if has_cuda else ["CPU"]
-                        dev_pick = st.radio("Perangkat Inferensi", dev_choices, horizontal=True, key="smp_live_dev")
-                        live_device = "cuda" if dev_pick.startswith("GPU") else "cpu"
-                    with c_btn:
-                        st.write("")
-                        trigger_live = st.button(
-                            "Jalankan Live Zero-Shot",
-                            type="primary",
-                            width="stretch",
-                            key="btn_smp_live",
                         )
 
         with col_right:
@@ -510,23 +474,20 @@ def render_demo_tab(eng: BookForYouEngine) -> None:
             b2.button("Hybrid (0.5)", on_click=_set_lam, args=(0.5,), width="stretch", key="btn_lam_05")
             b3.button("ATO-Only (0.0)", on_click=_set_lam, args=(0.0,), width="stretch", key="btn_lam_0")
 
-            if query_mode.startswith("Studi Kasus"):
-                top_k = st.radio("Jumlah Rekomendasi (K)", [3, 5], index=0, horizontal=True, key="topk_sample_radio")
-            else:
-                top_k = st.radio("Jumlah Rekomendasi (K)", [5, 10], index=0, horizontal=True, key="topk_main_radio")
+            top_k = st.radio("Recommendations (K)", [5, 10], index=0, horizontal=True, key="topk_main_radio")
 
     # Execute recommendation
     res = None
-    if query_mode.startswith("Pilih Buku"):
+    if query_mode == "Choose from Catalog":
         if not selected_idxs:
-            st.warning("Pilih minimal satu buku dari katalog untuk melihat rekomendasi.")
+            st.warning("Please select at least one book from the catalog.")
             return
         if exec_mode == "precomputed":
             res = eng.recommend_multi_catalog(selected_idxs, lam=lam, top_k=top_k, mode="precomputed")
         else:
             cache_id = f"cat:{','.join(map(str, selected_idxs))}:{live_device}"
             if trigger_live or cache_id not in st.session_state["live_extracted"]:
-                with st.spinner(f"Menjalankan inferensi live BART + SBERT di {live_device.upper()}..."):
+                with st.spinner(f"Running live BART + SBERT inference on {live_device.upper()}..."):
                     live_res = eng.recommend_multi_catalog(
                         selected_idxs, lam=lam, top_k=top_k, mode="live", device=live_device
                     )
@@ -535,10 +496,16 @@ def render_demo_tab(eng: BookForYouEngine) -> None:
             if res["config"]["lam"] != lam or res["config"]["top_k"] != top_k:
                 res = eng.rescore_result(res, lam=lam, top_k=top_k)
 
-    elif query_mode == "Sinopsis Bebas":
+    elif query_mode == "Blend Tropes":
+        if not selected_tropes:
+            st.warning("Please select at least 1 trope.")
+            return
+        res = eng.recommend_tropes(selected_tropes, lam=lam, top_k=top_k)
+
+    else:
         cleaned = " ".join((freetext_val or "").split())
         if not cleaned:
-            st.info("Masukkan sinopsis terlebih dahulu untuk menjalankan rekomendasi.")
+            st.info("Please enter a synopsis first.")
             return
         if exec_mode in ("modular_fast", "closed_vocab"):
             res = eng.recommend_text(
@@ -547,26 +514,9 @@ def render_demo_tab(eng: BookForYouEngine) -> None:
         else:
             cache_id = f"ft:{exec_mode}:{hash(cleaned)}:{live_device}"
             if trigger_live or cache_id not in st.session_state["live_extracted"]:
-                with st.spinner(f"Menjalankan {exec_mode} di {live_device.upper()}..."):
+                with st.spinner(f"Running {exec_mode} on {live_device.upper()}..."):
                     live_res = eng.recommend_text(
                         cleaned, lam=lam, top_k=top_k, mode=exec_mode, device=live_device
-                    )
-                st.session_state["live_extracted"][cache_id] = live_res
-            res = st.session_state["live_extracted"][cache_id]
-            if res["config"]["lam"] != lam or res["config"]["top_k"] != top_k:
-                res = eng.rescore_result(res, lam=lam, top_k=top_k)
-    else:
-        if not sample_qids:
-            st.warning("Pilih minimal satu buku kueri (Q1 atau Q2) untuk studi kasus.")
-            return
-        if exec_mode == "precomputed":
-            res = eng.recommend_sample(sample_qids, lam=lam, top_k=top_k, mode="precomputed")
-        else:
-            cache_id = f"smp:{','.join(sample_qids)}:{live_device}"
-            if trigger_live or cache_id not in st.session_state["live_extracted"]:
-                with st.spinner(f"Menjalankan BART Zero-Shot di {live_device.upper()}..."):
-                    live_res = eng.recommend_sample(
-                        sample_qids, lam=lam, top_k=top_k, mode="bart_zeroshot", device=live_device
                     )
                 st.session_state["live_extracted"][cache_id] = live_res
             res = st.session_state["live_extracted"][cache_id]
@@ -1034,18 +984,11 @@ def render_evaluation_tab() -> None:
         st.markdown(EXTRACTION_EVAL_MD_PATH.read_text(encoding="utf-8"))
 
     st.divider()
-    st.markdown("### Evaluasi Manusia (*Human Proofing* — Blind A/B)")
+    st.markdown("### Human Proofing Summary (Blind A/B)")
 
-    hp_mode = st.radio(
-        "Pilih Tampilan Human Proofing",
-        ["Ringkasan & Perbandingan dengan Offline", "Isi Kuesioner Blind A/B (Mode Responden)"],
-        horizontal=True,
-        key="hp_mode_radio",
-    )
-
-    if hp_mode == "Ringkasan & Perbandingan dengan Offline":
+    if True:
         uploaded = st.file_uploader(
-            "Unggah file CSV hasil Google Form (opsional, jika tidak memakai data bawaan `results/human_study/responses.csv`)",
+            "Upload Respondent CSV from Google Form (optional, defaults to `results/human_study/responses.csv`)",
             type=["csv"],
             key="hp_csv_uploader",
         )
@@ -1136,99 +1079,8 @@ def render_evaluation_tab() -> None:
                 f"Wilcoxon p (relevansi) = {summary['wilcoxon_p']} · Binomial p (preferensi) = {summary['binom_p']}"
             )
 
-        st.markdown("**Rincian Penilaian per Buku Kueri**")
+        st.markdown("**Per-Query Rating Breakdown**")
         st.dataframe(pd.DataFrame(summary["per_query"]), hide_index=True, width="stretch")
-
-    else:
-        if not STUDY_ITEMS_PATH.exists():
-            st.error("File `results/human_study/study_items.json` tidak ditemukan. Jalankan `python generate_human_study.py`.")
-            return
-        study = json.loads(STUDY_ITEMS_PATH.read_text(encoding="utf-8"))
-        st.write(
-            "Petunjuk: Untuk setiap buku acuan, bandingkan **Daftar A** dan **Daftar B** secara objektif. "
-            "Identitas metode kedua daftar disembunyikan (*blind*)."
-        )
-
-        with st.form("human_study_form"):
-            resp_id = st.text_input("ID / Nama Singkat Responden", placeholder="Contoh: R01 atau Nama Anda")
-            answers: list[dict] = []
-
-            for q in study["queries"]:
-                qid = q["query_id"]
-                st.markdown(f"---\n#### {qid}: {q['title']}")
-                st.caption(f"Tema: {q['theme']} · Trope acuan: {', '.join(q['query_tags'])}")
-                st.write(q["description_short"])
-
-                ca, cb = st.columns(2, gap="medium")
-                with ca:
-                    st.markdown("**Daftar A**")
-                    for it in q["list_a"]:
-                        st.markdown(
-                            f"{it['rank']}. **{it['title']}**  \n"
-                            f"<small style='color:#6B6258;'>Trope cocok: {html.escape(', '.join(it['matched_tags']) or '-')}</small>",
-                            unsafe_allow_html=True,
-                        )
-                with cb:
-                    st.markdown("**Daftar B**")
-                    for it in q["list_b"]:
-                        st.markdown(
-                            f"{it['rank']}. **{it['title']}**  \n"
-                            f"<small style='color:#6B6258;'>Trope cocok: {html.escape(', '.join(it['matched_tags']) or '-')}</small>",
-                            unsafe_allow_html=True,
-                        )
-
-                q1, q2, q3, q4 = st.columns(4)
-                rel_a = q1.slider(f"Relevansi Daftar A ({qid})", 1, 5, 3, key=f"hp_ra_{qid}")
-                rel_b = q2.slider(f"Relevansi Daftar B ({qid})", 1, 5, 3, key=f"hp_rb_{qid}")
-                expl = q3.slider(f"Kejelasan Trope ({qid})", 1, 5, 4, key=f"hp_ex_{qid}")
-                pref = q4.radio(f"Pilihan Akhir ({qid})", ["Daftar A", "Daftar B"], horizontal=True, key=f"hp_pr_{qid}")
-                answers.append(
-                    {
-                        "query_id": qid,
-                        "relevance_a": rel_a,
-                        "relevance_b": rel_b,
-                        "explainability": expl,
-                        "preference": "A" if pref == "Daftar A" else "B",
-                    }
-                )
-
-            notes = st.text_input("Catatan Tambahan (Opsional)", placeholder="Tulis catatan singkat mengenai rekomendasi...")
-            submitted = st.form_submit_button("Simpan Penilaian Responden", type="primary")
-
-        if submitted:
-            rid = resp_id.strip()
-            if not rid:
-                st.error("Mohon isi ID / Nama Singkat Responden sebelum menyimpan.")
-            else:
-                RESPONSES_CSV_PATH.parent.mkdir(parents=True, exist_ok=True)
-                write_header = not RESPONSES_CSV_PATH.exists() or RESPONSES_CSV_PATH.stat().st_size == 0
-                now_iso = datetime.now().astimezone().isoformat(timespec="seconds")
-                with RESPONSES_CSV_PATH.open("a", encoding="utf-8", newline="") as f:
-                    writer = csv.writer(f)
-                    if write_header:
-                        writer.writerow(
-                            ["timestamp", "respondent_id", "query_id", "relevance_a", "relevance_b", "explainability", "preference", "notes"]
-                        )
-                    for ans in answers:
-                        writer.writerow(
-                            [
-                                now_iso,
-                                rid,
-                                ans["query_id"],
-                                ans["relevance_a"],
-                                ans["relevance_b"],
-                                ans["explainability"],
-                                ans["preference"],
-                                notes.strip(),
-                            ]
-                        )
-                if ANSWER_KEY_PATH.exists():
-                    df_all = pd.read_csv(RESPONSES_CSV_PATH, encoding="utf-8")
-                    ak = json.loads(ANSWER_KEY_PATH.read_text(encoding="utf-8"))
-                    sm = summarize_human_responses(df_all, ak, eval_json)
-                    if sm.get("status") == "ok":
-                        write_summary_reports(sm, RESPONSES_CSV_PATH.parent)
-                st.success(f"Terima kasih, penilaian untuk responden '{rid}' berhasil disimpan ke {RESPONSES_CSV_PATH.name}.")
 
 
 def main() -> None:
@@ -1238,8 +1090,8 @@ def main() -> None:
         <div class="bfy-header">
           <h1 class="bfy-title">BookForYou</h1>
           <p class="bfy-sub">
-            Rekomendasi buku berbasis kemiripan semantik sinopsis (SBERT) dan tumpang tindih trope (ATO) &middot;
-            Katalog <strong>{len(eng.catalog):,}</strong> buku Goodreads &middot; <strong>{len(eng.vocab)}</strong> trope terkurasi
+            Trope-based book recommendation using SBERT semantic similarity and Average Trope Overlap (ATO) &middot;
+            <strong>{len(eng.catalog):,}</strong> Goodreads books &middot; <strong>{len(eng.vocab)}</strong> curated tropes
           </p>
         </div>
         """,
@@ -1248,9 +1100,9 @@ def main() -> None:
 
     tab_demo, tab_lat, tab_eval = st.tabs(
         [
-            "Demo & Bedah Perhitungan",
-            "Optimasi Latensi",
-            "Evaluasi Offline & Human Proofing",
+            "Recommendations & Score Breakdown",
+            "Latency",
+            "Evaluation & Human Study",
         ]
     )
 
