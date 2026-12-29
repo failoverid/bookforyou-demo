@@ -148,6 +148,10 @@ class BookForYouEngine:
                 ix = self.tag_to_ix.get(t)
                 if ix is not None:
                     self.M[i, ix] = 1.0
+        df = self.M.sum(axis=0)
+        n_docs = float(max(len(self.catalog), 1))
+        # Smoothed IDF downweights ultra-common umbrella tags (e.g., fiction) in k-NN voting.
+        self.tag_idf = (np.log((n_docs + 1.0) / (df + 1.0)) + 1.0).astype(np.float32)
 
         self.E = np.load(emb_path).astype(np.float32, copy=False)
         if self.E.shape[0] != len(self.catalog):
@@ -285,6 +289,7 @@ class BookForYouEngine:
             vlist,
             hypothesis_template="This story has the trope: {}.",
             multi_label=True,
+            batch_size=32,
         )
         return [str(lbl).strip().lower() for lbl in out["labels"][:top_n]]
 
@@ -302,7 +307,7 @@ class BookForYouEngine:
             sims[exclude_idx] = -np.inf
         k = min(top_neighbors, len(self.catalog) - (1 if exclude_idx is not None else 0))
         nbrs = np.argpartition(-sims, k - 1)[:k]
-        weights = np.clip(sims[nbrs], 0.0, None) @ self.M[nbrs]
+        weights = (np.clip(sims[nbrs], 0.0, None) @ self.M[nbrs]) * self.tag_idf
         total_w = float(weights.sum())
         if total_w <= 0.0:
             return []
@@ -394,7 +399,7 @@ class BookForYouEngine:
             _, _, _, _, curated_q = tags_mod.curate(item["tags"], vocab, status_tags, keep_plural)
             sample_queries[qid] = {
                 "id": qid,
-                "title": f"Buku Kueri {qid}",
+                "title": f"Query Book {qid}",
                 "description": tags_mod.clean_text(item["synopsis"]),
                 "cleaned": tags_mod.clean_synopsis(item["synopsis"]),
                 "t_q": list(item.get("t_q", [])),
@@ -729,7 +734,7 @@ class BookForYouEngine:
     ) -> dict:
         """Recommend books from 1 or more selected catalog books (mean SBERT + union tropes)."""
         if not catalog_idxs:
-            raise ValueError("Pilih minimal satu buku dari katalog.")
+            raise ValueError("Please select at least one book from the catalog.")
         if mode not in ("precomputed", "live"):
             raise ValueError(f"Unknown catalog mode: {mode!r}")
 
@@ -766,7 +771,7 @@ class BookForYouEngine:
                 else "Gabungan BART Cache & Catalog Lookup"
             )
             if len(uniq_idxs) > 1:
-                tag_source = f"{tag_source} (Gabungan {len(uniq_idxs)} Buku)"
+                tag_source = f"{tag_source} (Combined {len(uniq_idxs)} Books)"
 
             t1 = time.perf_counter()
             if len(uniq_idxs) == 1:
@@ -792,7 +797,7 @@ class BookForYouEngine:
             t_stage1a_ms = (time.perf_counter() - t0) * 1000.0
             tag_source = f"Live BART Inference ({used_dev.upper()})"
             if len(uniq_idxs) > 1:
-                tag_source = f"{tag_source} ({len(uniq_idxs)} Buku)"
+                tag_source = f"{tag_source} ({len(uniq_idxs)} Books)"
 
             _sync_device(used_dev)
             t1 = time.perf_counter()
@@ -855,12 +860,12 @@ class BookForYouEngine:
         mode: str = "modular_fast",
         device: str = "auto",
         use_cache: bool = True,
-        query_title: str = "Sinopsis Kueri Bebas",
+        query_title: str = "Free-Text Synopsis Query",
     ) -> dict:
         """Recommend books from an arbitrary free-text synopsis."""
         cleaned = tags_mod.clean_text(synopsis)
         if not cleaned:
-            raise ValueError("Sinopsis tidak boleh kosong.")
+            raise ValueError("Synopsis cannot be empty.")
         if mode not in ("modular_fast", "closed_vocab", "live", "bart_zeroshot"):
             raise ValueError(f"Unknown free-text mode: {mode!r}")
 
@@ -1007,7 +1012,7 @@ class BookForYouEngine:
 
         return self._score_and_format(
             query_title="Racik Trope: " + ", ".join(f"#{t}" for t in valid_tags[:4]),
-            query_desc="Kueri kombinasi trope pilihan pembaca: " + ", ".join(valid_tags),
+            query_desc="Reader-selected trope combination query: " + ", ".join(valid_tags),
             query_id=None,
             q_vec=q_vec,
             q_tags=valid_tags,
@@ -1041,7 +1046,7 @@ class BookForYouEngine:
         if custom_synopsis is not None:
             cleaned = tags_mod.clean_text(custom_synopsis)
             if not cleaned:
-                raise ValueError("Sinopsis tidak boleh kosong.")
+                raise ValueError("Synopsis cannot be empty.")
             _sync_device(used_dev)
             t1 = time.perf_counter()
             q_vec = self.encode_sbert(cleaned, device=used_dev, clean_fn=tags_mod.clean_synopsis)
@@ -1061,14 +1066,14 @@ class BookForYouEngine:
             _sync_device(used_dev)
             t_stage1a_ms = (time.perf_counter() - t0) * 1000.0
             q_orig_tags = set(q_tags)
-            q_title = "Sinopsis Bebas (Studi Kasus 5 Buku)"
+            q_title = "Free-Text Synopsis (5-Book Case Study)"
             q_desc = cleaned
-            q_id = "Input Bebas"
+            q_id = "Free-Text Input"
             query_books = []
         else:
             qids = [q for q in (query_ids or ["Q1"]) if q in sdata["queries"]]
             if not qids:
-                raise ValueError("Pilih minimal satu buku kueri (Q1 atau Q2).")
+                raise ValueError("Please select at least one query book (Q1 or Q2).")
 
             if mode == "bart_zeroshot":
                 _sync_device(used_dev)
@@ -1112,13 +1117,13 @@ class BookForYouEngine:
 
             q_tags = merged_tags
             q_orig_tags = set().union(*(set(sdata["queries"][qid]["orig_tags"]) for qid in qids))
-            q_title = " + ".join(f"Kueri {qid}" for qid in qids)
+            q_title = " + ".join(f"Query {qid}" for qid in qids)
             q_desc = "\n\n".join(f"[{qid}] {sdata['queries'][qid]['description']}" for qid in qids)
             q_id = "+".join(qids)
             query_books = [
                 {
                     "book_id": qid,
-                    "title": f"Buku Kueri {qid}",
+                    "title": f"Query Book {qid}",
                     "description": sdata["queries"][qid]["description"],
                     "tags": list(sdata["queries"][qid]["t_q"]),
                 }

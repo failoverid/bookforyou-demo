@@ -20,6 +20,7 @@ from engine import DEMO_PRESETS, FREETEXT_PRESETS, BookForYouEngine
 BASE_DIR = Path(__file__).resolve().parent
 EVAL_MD_PATH = BASE_DIR / "results" / "eval.md"
 EVAL_JSON_PATH = BASE_DIR / "results" / "eval.json"
+EXTRACTION_EVAL_MD_PATH = BASE_DIR / "results" / "extraction_eval.md"
 LATENCY_JSON_PATH = BASE_DIR / "results" / "latency.json"
 STUDY_ITEMS_PATH = BASE_DIR / "results" / "human_study" / "study_items.json"
 ANSWER_KEY_PATH = BASE_DIR / "results" / "human_study" / "answer_key.json"
@@ -1026,6 +1027,11 @@ def render_evaluation_tab() -> None:
                 st.markdown(EVAL_MD_PATH.read_text(encoding="utf-8"))
     else:
         st.warning("File `results/eval.md` tidak ditemukan.")
+
+    if EXTRACTION_EVAL_MD_PATH.exists():
+        st.divider()
+        st.markdown("### Perbandingan Metode Ekstraksi Stage 1A (Paper BART vs 3 Metode Tambahan)")
+        st.markdown(EXTRACTION_EVAL_MD_PATH.read_text(encoding="utf-8"))
 
     st.divider()
     st.markdown("### Evaluasi Manusia (*Human Proofing* — Blind A/B)")

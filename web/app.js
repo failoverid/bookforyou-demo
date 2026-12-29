@@ -6,52 +6,49 @@
 
   const EXEC_OPTIONS = {
     catalog: [
-      { value: "precomputed", label: "Precomputed Embeddings (Cepat)" },
-      { value: "live", label: "Live SBERT Inference" },
+      { value: "precomputed", label: "Modular Pre-computed Lookup (Fast)" },
+      { value: "live", label: "Live Inference (Fine-tuned BART + SBERT)" },
     ],
     freetext: [
-      { value: "modular_fast", label: "Modular Fast (TF-IDF + Ridge)" },
-      { value: "closed_vocab", label: "Closed-Vocab Ridge" },
-      { value: "live", label: "Live BART Zero-Shot + SBERT" },
+      { value: "modular_fast", label: "Modular Fast (SBERT + k-NN + Cache)" },
+      { value: "closed_vocab", label: "Fast Closed-Vocab (Regex + SBERT Tag)" },
+      { value: "live", label: "Live Fine-tuned BART + SBERT" },
+      { value: "bart_zeroshot", label: "Live BART Zero-Shot (bart-large-mnli)" },
     ],
     tropes: [
-      { value: "trope_blender", label: "Trope Blender (Cepat)" },
-    ],
-    sample: [
-      { value: "precomputed", label: "Precomputed Embeddings (Cepat)" },
-      { value: "bart_zeroshot", label: "Live BART Zero-Shot" },
+      { value: "trope_blender", label: "Trope Blender (Fast)" },
     ],
   };
 
   const CURATED_SHELVES = [
     {
-      tag: "Fantasi Populer",
-      title: "Akademi Sihir & Rival",
-      desc: "Magic school, rivalitas sengit, dan takdir tersembunyi.",
+      tag: "Popular Fantasy",
+      title: "Magic Academy & Rivals",
+      desc: "Magic schools, fierce rivalries, and hidden destinies.",
       tropes: ["fantasy", "magic", "young adult", "supernatural"],
     },
     {
-      tag: "Misteri & Tegang",
-      title: "Misteri Kota Kecil",
-      desc: "Rahasia kelam, detektif amatir, dan plot twist berlapis.",
+      tag: "Mystery & Suspense",
+      title: "Small-Town Mystery",
+      desc: "Dark secrets, amateur sleuths, and layered plot twists.",
       tropes: ["mystery", "thriller", "suspense", "crime"],
     },
     {
-      tag: "Romansa",
+      tag: "Romance",
       title: "Slow Burn & Drama",
-      desc: "Ketegangan emosional, dinamika hubungan, dan romansa hangat.",
+      desc: "Emotional tension, relationship dynamics, and heartfelt romance.",
       tropes: ["romance", "contemporary", "chick lit", "humor"],
     },
     {
-      tag: "Sci-Fi & Aksi",
+      tag: "Sci-Fi & Action",
       title: "Dystopia & Survival",
-      desc: "Dunia pasca-kehancuran, pemberontakan, dan pertarungan hidup.",
+      desc: "Post-apocalyptic worlds, rebellions, and high-stakes survival.",
       tropes: ["science fiction", "action", "adventure", "young adult"],
     },
     {
-      tag: "Klasik & Sejarah",
-      title: "Fiksi Sejarah & Epik",
-      desc: "Latar masa lalu yang kaya riset dengan konflik kerajaan atau perang.",
+      tag: "Classics & History",
+      title: "Historical Fiction & Epics",
+      desc: "Richly researched past eras with royal intrigue or war.",
       tropes: ["historical fiction", "historical", "fiction", "adventure"],
     },
   ];
@@ -71,9 +68,7 @@
     bootstrap: null,
     queryMode: "freetext",
     selectedBooks: [],
-    selectedSampleQids: ["Q1"],
     selectedTropes: ["fantasy", "magic", "young adult"],
-    presetsOpen: true,
     execMode: "modular_fast",
     device: "auto",
     lam: 0.5,
@@ -254,13 +249,13 @@
     $$(".bookmark-btn[data-bid]").forEach((btn) => {
       const saved = isBookSaved(btn.dataset.bid);
       btn.classList.toggle("saved", saved);
-      btn.textContent = saved ? "Tersimpan" : "+ Simpan";
+      btn.textContent = saved ? "Saved" : "+ Save";
     });
 
     const modalBtn = $("#modal-bookmark-btn");
     if (modalBtn && state.activeModalItem) {
       const saved = isBookSaved(state.activeModalItem.book_id);
-      modalBtn.textContent = saved ? "Hapus dari Rak" : "+ Simpan ke Rak";
+      modalBtn.textContent = saved ? "Remove from Shelf" : "+ Save to Shelf";
     }
   }
 
@@ -269,12 +264,12 @@
     if (!body) return;
     clearNode(body);
     if (!state.shelf.length) {
-      body.appendChild(el("div", { className: "empty-state", text: "Rak bacaan masih kosong. Klik '+ Simpan' di kartu buku mana saja." }));
+      body.appendChild(el("div", { className: "empty-state", text: "Your reading shelf is empty. Click '+ Save' on any book card to add it." }));
       return;
     }
 
     state.shelf.forEach((b) => {
-      const simBtn = el("button", { className: "btn-secondary btn-sm", text: "Cari Mirip", attrs: { type: "button" } });
+      const simBtn = el("button", { className: "btn-secondary btn-sm", text: "Find Similar", attrs: { type: "button" } });
       simBtn.addEventListener("click", () => {
         $("#shelf-modal")?.close();
         triggerSimilarSearch(b);
@@ -290,7 +285,7 @@
         },
       });
 
-      const rmBtn = el("button", { className: "btn-ghost btn-sm", text: "Hapus", attrs: { type: "button" } });
+      const rmBtn = el("button", { className: "btn-ghost btn-sm", text: "Remove", attrs: { type: "button" } });
       rmBtn.addEventListener("click", () => {
         state.shelf = state.shelf.filter((x) => String(x.book_id) !== String(b.book_id));
         saveJsonStorage(SHELF_KEY, state.shelf);
@@ -396,7 +391,7 @@
     const pal = pickCoverPalette(item);
     const img = el("img", {
       className: "book-cover-img",
-      attrs: { alt: `Sampul ${item.title}`, loading: "lazy", decoding: "async" },
+      attrs: { alt: `Cover of ${item.title}`, loading: "lazy", decoding: "async" },
     });
     img.addEventListener("error", () => img.classList.remove("loaded"));
 
@@ -488,7 +483,7 @@
           b.classList.toggle("active", on);
           b.setAttribute("aria-selected", on ? "true" : "false");
         });
-        ["eval-offline", "eval-hp-summary", "eval-hp-form"].forEach((id) => {
+        ["eval-offline", "eval-extraction", "eval-hp-summary"].forEach((id) => {
           const panel = $("#" + id);
           if (panel) panel.hidden = id !== target;
         });
@@ -537,7 +532,6 @@
       freetext: $("#input-freetext"),
       tropes: $("#input-tropes"),
       catalog: $("#input-catalog"),
-      sample: $("#input-sample"),
     };
     for (const [k, p] of Object.entries(panels)) {
       if (p) p.hidden = k !== mode;
@@ -570,14 +564,14 @@
   function renderTropePicker(topTropes, filterText = "") {
     const grid = $("#trope-picker-grid");
     const cntEl = $("#selected-tropes-count");
-    if (cntEl) cntEl.textContent = `${state.selectedTropes.length} trope dipilih`;
+    if (cntEl) cntEl.textContent = `${state.selectedTropes.length} ${state.selectedTropes.length === 1 ? "trope" : "tropes"} selected`;
     if (!grid) return;
     clearNode(grid);
 
     const q = filterText.trim().toLowerCase();
     const list = (topTropes || []).filter((t) => !q || t.tag.toLowerCase().includes(q));
     if (!list.length) {
-      grid.appendChild(el("span", { className: "muted", text: "Trope tidak ditemukan." }));
+      grid.appendChild(el("span", { className: "muted", text: "No matching tropes found." }));
       return;
     }
 
@@ -613,25 +607,16 @@
     for (const book of state.selectedBooks) {
       const removeBtn = el("button", {
         text: "x",
-        attrs: { type: "button", "aria-label": `Hapus ${book.title}` },
+        attrs: { type: "button", "aria-label": `Remove ${book.title}` },
       });
       removeBtn.addEventListener("click", () => {
         state.selectedBooks = state.selectedBooks.filter((b) => b.catalog_idx !== book.catalog_idx);
         renderSelectedBooks();
-        updatePresetCardSelection();
       });
       bar.appendChild(
         el("span", { className: "selected-chip" }, el("span", { text: book.title }), removeBtn)
       );
     }
-  }
-
-  function updatePresetCardSelection() {
-    const selectedSet = new Set(state.selectedBooks.map((b) => b.catalog_idx));
-    $$(".preset-card", $("#preset-grid")).forEach((card) => {
-      const idx = Number(card.dataset.catalogIdx);
-      card.classList.toggle("selected", selectedSet.has(idx));
-    });
   }
 
   function addCatalogBook(book, replaceIfSingle = false) {
@@ -642,7 +627,6 @@
       state.selectedBooks.push(book);
     }
     renderSelectedBooks();
-    updatePresetCardSelection();
   }
 
   function triggerSimilarSearch(item) {
@@ -683,77 +667,15 @@
       });
     }
 
-    // 2. Catalog presets
-    const presetGrid = $("#preset-grid");
-    if (presetGrid && Array.isArray(boot.demo_presets)) {
-      clearNode(presetGrid);
-      boot.demo_presets.forEach((p, idx) => {
-        const title = p.label || p.title || `Buku #${p.catalog_idx}`;
-        const card = el(
-          "button",
-          {
-            className: "preset-card",
-            attrs: { type: "button" },
-            dataset: { catalogIdx: p.catalog_idx },
-          },
-          el("div", { className: "preset-title", text: title }),
-          el("div", {
-            className: "preset-meta",
-            text: `${fmtInt(p.n_ratings)} ratings | ${p.theme || p.query_id || "Katalog"}`,
-          })
-        );
-        card.addEventListener("click", () => {
-          addCatalogBook(
-            { catalog_idx: p.catalog_idx, title, n_ratings: p.n_ratings, tags: [] },
-            true
-          );
-          fetchRecommend();
-        });
-        presetGrid.appendChild(card);
-        if (idx === 0 && state.selectedBooks.length === 0) {
-          state.selectedBooks = [{ catalog_idx: p.catalog_idx, title, n_ratings: p.n_ratings, tags: [] }];
-        }
-      });
+    // 2. Default catalog selection (first preset book)
+    if (Array.isArray(boot.demo_presets) && boot.demo_presets.length && state.selectedBooks.length === 0) {
+      const p = boot.demo_presets[0];
+      const title = p.label || p.title || `Book #${p.catalog_idx}`;
+      state.selectedBooks = [{ catalog_idx: p.catalog_idx, title, n_ratings: p.n_ratings, tags: [] }];
       renderSelectedBooks();
-      updatePresetCardSelection();
     }
 
-    // 3. Sample queries
-    const sampleGrid = $("#sample-grid");
-    if (sampleGrid && Array.isArray(boot.sample_queries)) {
-      clearNode(sampleGrid);
-      boot.sample_queries.forEach((q) => {
-        const qid = q.query_id || q.id || "Q1";
-        const active = state.selectedSampleQids.includes(qid);
-        const cleanSyn = stripHtml(q.synopsis || "");
-        const shortSyn = cleanSyn.length > 130 ? cleanSyn.slice(0, 127) + "..." : cleanSyn;
-        const card = el(
-          "button",
-          {
-            className: `sample-card${active ? " active" : ""}`,
-            attrs: { type: "button" },
-            dataset: { qid },
-          },
-          el("div", { className: "sample-qid", text: `${qid} | ${q.title || "Studi Kasus"}` }),
-          el("div", { className: "sample-desc", text: shortSyn || (q.t_q || []).join(", ") })
-        );
-        card.addEventListener("click", () => {
-          if (state.selectedSampleQids.includes(qid)) {
-            if (state.selectedSampleQids.length > 1) {
-              state.selectedSampleQids = state.selectedSampleQids.filter((id) => id !== qid);
-            }
-          } else {
-            state.selectedSampleQids.push(qid);
-          }
-          $$(".sample-card", sampleGrid).forEach((c) => {
-            c.classList.toggle("active", state.selectedSampleQids.includes(c.dataset.qid));
-          });
-        });
-        sampleGrid.appendChild(card);
-      });
-    }
-
-    // 4. Device dropdown
+    // 3. Device dropdown
     const devSel = $("#device-select");
     if (devSel) {
       clearNode(devSel);
@@ -767,7 +689,7 @@
     if (latSel && Array.isArray(boot.demo_presets)) {
       clearNode(latSel);
       boot.demo_presets.forEach((p) => {
-        const title = p.label || p.title || `Buku #${p.catalog_idx}`;
+        const title = p.label || p.title || `Book #${p.catalog_idx}`;
         latSel.appendChild(
           el("option", { text: `${title} (${fmtInt(p.n_ratings)} ratings)`, attrs: { value: String(p.catalog_idx) } })
         );
@@ -784,16 +706,6 @@
     if (tropeSearch) {
       tropeSearch.addEventListener("input", () => {
         renderTropePicker(state.bootstrap?.top_tropes || [], tropeSearch.value);
-      });
-    }
-
-    const togglePresetsBtn = $("#toggle-presets-btn");
-    const presetGrid = $("#preset-grid");
-    if (togglePresetsBtn && presetGrid) {
-      togglePresetsBtn.addEventListener("click", () => {
-        state.presetsOpen = !state.presetsOpen;
-        presetGrid.hidden = !state.presetsOpen;
-        togglePresetsBtn.textContent = state.presetsOpen ? "Sembunyikan Preset" : "Tampilkan Preset";
       });
     }
 
@@ -816,7 +728,7 @@
         clearNode(resultsBox);
         const rows = data.results || [];
         if (!rows.length) {
-          resultsBox.appendChild(el("div", { className: "search-result-item muted", text: "Tidak ada buku ditemukan." }));
+          resultsBox.appendChild(el("div", { className: "search-result-item muted", text: "No matching books found." }));
         } else {
           rows.forEach((b) => {
             const item = el(
@@ -834,7 +746,7 @@
         }
         resultsBox.hidden = false;
       } catch (err) {
-        showStatus(`Gagal mencari katalog: ${err.message}`, true);
+        showStatus(`Failed to search catalog: ${err.message}`, true);
       }
     }
 
@@ -969,8 +881,8 @@
       const matched = it.matched_tags || [];
       const extra = it.extra_candidate_tags || [];
       const expl = matched.length
-        ? `Cocok pada ${nMatched}/${nQT} trope kueri (${matched.slice(0, 4).join(", ")}).`
-        : "Kedekatan berbasis kemiripan semantik sinopsis (SBERT).";
+        ? `Matches ${nMatched}/${nQT} query tropes (${matched.slice(0, 4).join(", ")}).`
+        : "Ranked by semantic synopsis similarity (SBERT).";
 
       return {
         ...it,
@@ -1016,10 +928,10 @@
     if (!bar) return;
 
     const stageLabels = [
-      "Menyiapkan kueri dan perangkat...",
-      `Mengekstrak trope (Stage 1A: ${execMode})...`,
-      "Menghitung kemiripan semantik SBERT (Stage 1B)...",
-      "Menggabungkan skor ATO + SBERT (Stage 2)...",
+      "Preparing query and device...",
+      `Extracting tropes (Stage 1A: ${execMode})...`,
+      "Computing SBERT semantic similarity (Stage 1B)...",
+      "Fusing ATO + SBERT scores (Stage 2)...",
     ];
     const started = performance.now();
     let stageIdx = 0;
@@ -1068,9 +980,9 @@
 
     const gpuSummary = (hw.gpus || []).length
       ? hw.gpus.map((g) => `${g.name}${g.vram_gb ? ` (${g.vram_gb} GB)` : ""}`).join(" | ")
-      : "Tidak terdeteksi";
+      : "Not detected";
     const ramText = hw.ram_total_gb
-      ? `${hw.ram_free_gb ?? "-"} GB bebas / ${hw.ram_total_gb} GB (${hw.ram_used_pct ?? "-"}% terpakai)`
+      ? `${hw.ram_free_gb ?? "-"} GB free / ${hw.ram_total_gb} GB (${hw.ram_used_pct ?? "-"}% used)`
       : "-";
 
     if (kpiEl) {
@@ -1078,8 +990,8 @@
       [
         { label: "CPU", val: `${hw.cpu_name || "-"} (${hw.cpu_threads || "-"} threads)` },
         { label: "RAM (Live)", val: ramText },
-        { label: "GPU Terdeteksi", val: gpuSummary },
-        { label: "Backend PyTorch", val: `${hw.pytorch_backend || "CPU"} (v${hw.pytorch_version || "-"})` },
+        { label: "Detected GPU", val: gpuSummary },
+        { label: "PyTorch Backend", val: `${hw.pytorch_backend || "CPU"} (v${hw.pytorch_version || "-"})` },
       ].forEach((k) => {
         kpiEl.appendChild(
           el("div", { className: "kpi-card" }, el("span", { className: "kpi-label", text: k.label }), el("span", { className: "kpi-val", text: k.val }))
@@ -1104,7 +1016,7 @@
       const boot = state.bootstrap;
       const primaryGpu = (hw.gpus || [])[0]?.name || (hw.has_cuda ? "CUDA" : "CPU");
       const ramBadge = hw.ram_total_gb ? `${Math.round(hw.ram_total_gb)} GB RAM` : "";
-      hdrMeta.textContent = `${fmtInt(boot.catalog_size)} buku | ${fmtInt(boot.vocab_size)} tropes | ${primaryGpu}${ramBadge ? ` | ${ramBadge}` : ""}`;
+      hdrMeta.textContent = `${fmtInt(boot.catalog_size)} books | ${fmtInt(boot.vocab_size)} tropes | ${primaryGpu}${ramBadge ? ` | ${ramBadge}` : ""}`;
     }
   }
 
@@ -1113,17 +1025,17 @@
     if (!btn) return;
     btn.addEventListener("click", async () => {
       btn.disabled = true;
-      btn.textContent = "Membaca...";
+      btn.textContent = "Reading...";
       try {
         const res = await fetch("/api/hardware");
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const hw = await res.json();
         renderHardwareSpecs(hw);
       } catch (err) {
-        showStatus(`Gagal membaca spek perangkat: ${err.message}`, true);
+        showStatus(`Failed to read hardware specs: ${err.message}`, true);
       } finally {
         btn.disabled = false;
-        btn.textContent = "Refresh Spek Live";
+        btn.textContent = "Refresh Live Specs";
       }
     });
   }
@@ -1136,7 +1048,6 @@
       query_mode: state.queryMode,
       catalog_idxs: state.selectedBooks.map((b) => b.catalog_idx),
       synopsis: ($("#freetext-area")?.value || "").trim(),
-      sample_qids: state.selectedSampleQids,
       tropes: state.selectedTropes,
       exec_mode: state.execMode,
       device: state.device,
@@ -1145,15 +1056,15 @@
     };
 
     if (payload.query_mode === "freetext" && !payload.synopsis) {
-      showStatus("Tulis sinopsis atau pilih salah satu contoh cepat terlebih dahulu.", true);
+      showStatus("Please enter a synopsis or select one of the quick examples first.", true);
       return;
     }
     if (payload.query_mode === "tropes" && !payload.tropes.length) {
-      showStatus("Pilih minimal 1 trope pada panel Racik Trope.", true);
+      showStatus("Please select at least 1 trope in the Blend Tropes panel.", true);
       return;
     }
     if (payload.query_mode === "catalog" && !payload.catalog_idxs.length) {
-      showStatus("Pilih minimal 1 buku dari katalog atau preset.", true);
+      showStatus("Please select at least 1 book from the catalog or presets.", true);
       return;
     }
 
@@ -1161,7 +1072,7 @@
     const runBtn = $("#run-recommend-btn");
     if (runBtn) {
       runBtn.disabled = true;
-      runBtn.textContent = "Memproses...";
+      runBtn.textContent = "Processing...";
     }
     startLoadingProgress(payload.exec_mode);
 
@@ -1189,13 +1100,13 @@
       showStatus("");
       renderFullRecommendResponse(data);
     } catch (err) {
-      showStatus(`Gagal mengambil rekomendasi: ${err.message}`, true);
+      showStatus(`Failed to fetch recommendations: ${err.message}`, true);
     } finally {
       stopLoadingProgress();
       state.isLoading = false;
       if (runBtn) {
         runBtn.disabled = false;
-        runBtn.textContent = "Cari Rekomendasi";
+        runBtn.textContent = "Find Recommendations";
       }
     }
   }
@@ -1215,10 +1126,10 @@
 
     const metaEl = $("#query-meta");
     if (metaEl) {
-      metaEl.textContent = `${cfg.mode || state.execMode} | ${q.tag_source || "trope-extraction"} | Pool ${fmtInt((data.pool || []).length)} kandidat`;
+      metaEl.textContent = `${cfg.mode || state.execMode} | ${q.tag_source || "trope-extraction"} | Pool ${fmtInt((data.pool || []).length)} candidates`;
     }
     const titleEl = $("#query-title");
-    if (titleEl) titleEl.textContent = q.title || "Query Sinopsis";
+    if (titleEl) titleEl.textContent = q.title || "Synopsis Query";
 
     const telTotal = $("#tel-total");
     if (telTotal) telTotal.textContent = `${fmt(t.total_ms, 1)} ms`;
@@ -1231,7 +1142,7 @@
     const fullDesc = stripHtml(q.description || "");
     const shortDesc = fullDesc.length > 260 ? fullDesc.slice(0, 257) + "..." : fullDesc;
     const descEl = $("#query-desc");
-    if (descEl) descEl.textContent = shortDesc || "Sinopsis tidak tersedia.";
+    if (descEl) descEl.textContent = shortDesc || "Synopsis not available.";
 
     const moreDet = $("#query-more-details");
     const fullBody = $("#query-full-body");
@@ -1262,14 +1173,14 @@
       };
     }
     if (!tropes.length) {
-      row.appendChild(el("span", { className: "muted", text: "Tidak ada trope aktif." }));
+      row.appendChild(el("span", { className: "muted", text: "No active tropes." }));
       return;
     }
     tropes.forEach((tr) => {
       const btn = el("button", {
         className: `trope-pill${state.activeTropeFilter === tr ? " active" : ""}`,
         text: `#${tr}`,
-        attrs: { type: "button", title: `Filter hasil yang mengandung #${tr}` },
+        attrs: { type: "button", title: `Filter results containing #${tr}` },
       });
       btn.addEventListener("click", () => {
         state.activeTropeFilter = state.activeTropeFilter === tr ? null : tr;
@@ -1282,7 +1193,7 @@
 
   function computeScoredPool(pool, lam) {
     return (pool || []).map((item) => {
-      const sbert = Number(item.sbert_norm ?? 0);
+      const sbert = Number(item.sbert_raw ?? item.sbert_score ?? 0);
       const ato = Number(item.ato_score ?? 0);
       const hybrid = lam * sbert + (1 - lam) * ato;
       return { ...item, _hybrid: hybrid };
@@ -1308,7 +1219,7 @@
 
     if (statusEl) {
       const filterNote = state.activeTropeFilter ? ` | Filter: #${state.activeTropeFilter}` : "";
-      statusEl.textContent = `Top-${topHybrid.length} dari ${filtered.length} kandidat${filterNote}`;
+      statusEl.textContent = `Top-${topHybrid.length} of ${filtered.length} candidates${filterNote}`;
     }
 
     if (state.viewMode === "split") {
@@ -1328,7 +1239,7 @@
   function buildOrUpdateCard(item, rank) {
     let card = state.cardNodes.get(item.catalog_idx);
     const pct = Math.max(0, Math.min(100, item._hybrid * 100));
-    const sbertPct = Math.max(0, Math.min(100, Number(item.sbert_norm || 0) * 100));
+    const sbertPct = Math.max(0, Math.min(100, Number(item.sbert_raw || 0) * 100));
     const atoPct = Math.max(0, Math.min(100, Number(item.ato_score || 0) * 100));
 
     if (!card) {
@@ -1350,7 +1261,7 @@
 
       const bookmarkBtn = el("button", {
         className: `bookmark-btn${isBookSaved(item.book_id) ? " saved" : ""}`,
-        text: isBookSaved(item.book_id) ? "Tersimpan" : "+ Simpan",
+        text: isBookSaved(item.book_id) ? "Saved" : "+ Save",
         attrs: { type: "button" },
         dataset: { bid: item.book_id },
       });
@@ -1358,10 +1269,10 @@
 
       const rankBadge = el("span", { className: "rank-badge", text: `#${rank}` });
       const scoreChip = el("span", { className: "score-chip", text: fmt(item._hybrid, 3) });
-      const matchPct = el("span", { className: "match-pct-pill", text: `${Math.round(pct)}% Cocok` });
+      const matchPct = el("span", { className: "match-pct-pill", text: `${Math.round(pct)}% Match` });
       const popBadge =
         Number(item.n_ratings || 0) >= 10000
-          ? el("span", { className: "pop-badge is-popular", text: "Populer" })
+          ? el("span", { className: "pop-badge is-popular", text: "Popular" })
           : Number(item.n_ratings || 0) < 500
             ? el("span", { className: "pop-badge is-gem", text: "Hidden Gem" })
             : null;
@@ -1420,7 +1331,7 @@
     const r = card._refs;
     r.rankBadge.textContent = `#${rank}`;
     r.scoreChip.textContent = fmt(item._hybrid, 3);
-    r.matchPct.textContent = `${Math.round(pct)}% Cocok`;
+    r.matchPct.textContent = `${Math.round(pct)}% Match`;
     r.metaEl.textContent = `Ratings: ${fmtInt(item.n_ratings)} | SBERT raw: ${fmt(item.sbert_raw, 3)} | Shared: ${item.n_shared}/${item.n_q_tropes}`;
 
     const totalBar = sbertPct * state.lam + atoPct * (1 - state.lam);
@@ -1428,7 +1339,7 @@
     r.barSbert.style.width = `${(pct * sShare).toFixed(1)}%`;
     r.barAto.style.width = `${(pct * (1 - sShare)).toFixed(1)}%`;
 
-    r.breakdown.textContent = `SBERT norm ${fmt(item.sbert_norm, 3)} (x${state.lam.toFixed(2)}) | ATO ${fmt(item.ato_score, 3)} (x${(1 - state.lam).toFixed(2)}) | Overlap ${fmt(item.overlap_ratio, 2)}`;
+    r.breakdown.textContent = `SBERT ${fmt(item.sbert_raw, 3)} (x${state.lam.toFixed(2)}) | ATO ${fmt(item.ato_score, 3)} (x${(1 - state.lam).toFixed(2)}) | Overlap ${fmt(item.overlap_ratio, 2)}`;
 
     const matchKey = `${(item.matched_tropes || []).join(",")}|${(item.extra_tropes || []).join(",")}`;
     if (r.lastMatchKey !== matchKey) {
@@ -1450,7 +1361,7 @@
     if (!container) return;
     if (!items.length) {
       clearNode(container);
-      container.appendChild(el("div", { className: "empty-state", text: "Tidak ada kandidat yang cocok dengan filter aktif." }));
+      container.appendChild(el("div", { className: "empty-state", text: "No candidates match the active filter." }));
       return;
     }
 
@@ -1538,9 +1449,9 @@
       const trap = sbertTop.find((it) => it.ato_score < 0.25 && (it.rank_sbert || 99) <= 5) || sbertTop[0];
 
       const cards = [
-        { label: "Top-1 Hybrid", item: top1, note: top1 ? `Skor gabungan tertinggi (${fmt(top1._hybrid, 3)})` : "-" },
-        { label: "Diselamatkan ATO", item: rescued, note: rescued ? `Rank SBERT #${rescued.rank_sbert || "-"} dengan ATO ${fmt(rescued.ato_score, 3)}` : "-" },
-        { label: "SBERT Trap (ATO Rendah)", item: trap, note: trap ? `SBERT tinggi (${fmt(trap.sbert_raw, 3)}) tapi ATO ${fmt(trap.ato_score, 3)}` : "-" },
+        { label: "Top-1 Hybrid", item: top1, note: top1 ? `Highest combined score (${fmt(top1._hybrid, 3)})` : "-" },
+        { label: "Rescued by ATO", item: rescued, note: rescued ? `SBERT Rank #${rescued.rank_sbert || "-"} with ATO ${fmt(rescued.ato_score, 3)}` : "-" },
+        { label: "SBERT Trap (Low ATO)", item: trap, note: trap ? `High SBERT (${fmt(trap.sbert_raw, 3)}) but ATO ${fmt(trap.ato_score, 3)}` : "-" },
       ];
 
       cards.forEach((c) => {
@@ -1559,30 +1470,37 @@
     if (tbody) {
       clearNode(tbody);
       const cols = [
-        "Rank", "Judul", "SBERT Raw", "SBERT Norm", "ATO", "Overlap",
-        "H_bar", "H_max", "Hybrid", "Shared", "Matched Tropes",
+        "Rank", "SBERT", "Shift", "Book Title", "SBERT",
+        "Matched Tropes", "Extra Tags", "ATO", "lambda*SBERT", "(1-lambda)*ATO", "Final Score",
       ];
       topHybrid.forEach((it, idx) => {
-        const hBar = state.lam * it.sbert_norm + (1 - state.lam) * it.ato_score;
-        const hMax = Math.max(it.sbert_norm, it.ato_score);
+        const finalRank = idx + 1;
+        const sbertRank = Number(it.rank_sbert || finalRank);
+        const shift = sbertRank - finalRank;
+        const shiftStr = shift > 0 ? `+${shift}` : String(shift);
+        const lamSbert = state.lam * it.sbert_raw;
+        const oneMinusLamAto = (1 - state.lam) * it.ato_score;
+        const matchedStr = `${it.n_shared}/${it.n_q_tropes} (${(it.matched_tropes || []).slice(0, 3).join(", ") || "-"})`;
+        const extraCount = Number(it.n_extra ?? (it.extra_tropes || []).length);
         const vals = [
-          `#${idx + 1}`,
+          `#${finalRank}`,
+          `#${sbertRank}`,
+          shiftStr,
           it.title,
           fmt(it.sbert_raw, 3),
-          fmt(it.sbert_norm, 3),
+          matchedStr,
+          String(extraCount),
           fmt(it.ato_score, 3),
-          fmt(it.overlap_ratio, 3),
-          fmt(hBar, 3),
-          fmt(hMax, 3),
+          fmt(lamSbert, 3),
+          fmt(oneMinusLamAto, 3),
           fmt(it._hybrid, 3),
-          `${it.n_shared}/${it.n_q_tropes}`,
-          (it.matched_tropes || []).join(", ") || "-",
         ];
         const tr = el("tr");
         vals.forEach((v, ci) => {
+          const isNum = ci === 1 || ci === 2 || ci === 4 || ci >= 6;
           tr.appendChild(
             el("td", {
-              className: ci === 0 || (ci >= 2 && ci <= 9) ? "num" : "",
+              className: isNum ? "num" : "",
               text: v,
               attrs: { "data-label": cols[ci] },
             })
@@ -1595,20 +1513,41 @@
     const baseBody = $("#sbert-baseline-body");
     if (baseBody) {
       clearNode(baseBody);
-      const baseCols = ["Rank SBERT", "Judul", "SBERT Raw", "ATO", "Matched Tropes"];
-      sbertTop.forEach((it, idx) => {
+      const baseCols = [
+        "SBERT Rank", "Final Rank", "Shift", "Book Title",
+        "SBERT", "Matched Tropes", "Extra Tags", "ATO", "Final Score",
+      ];
+      const finalRankById = new Map();
+      const hybridAll = [...computeScoredPool(state.lastData?.pool || [], state.lam)].sort(
+        (a, b) => b._hybrid - a._hybrid || b.sbert_raw - a.sbert_raw
+      );
+      hybridAll.forEach((h, i) => finalRankById.set(h.catalog_idx, i + 1));
+
+      sbertTop.slice(0, 5).forEach((it, idx) => {
+        const sRank = idx + 1;
+        const fRank = finalRankById.get(it.catalog_idx) || Number(it.rank_final || sRank);
+        const shift = sRank - fRank;
+        const shiftStr = shift > 0 ? `+${shift}` : String(shift);
+        const matchedStr = `${it.n_shared}/${it.n_q_tropes} (${(it.matched_tropes || []).slice(0, 3).join(", ") || "-"})`;
+        const extraCount = Number(it.n_extra ?? (it.extra_tropes || []).length);
+        const fScore = state.lam * it.sbert_raw + (1 - state.lam) * it.ato_score;
         const vals = [
-          `#${idx + 1}`,
+          `#${sRank}`,
+          `#${fRank}`,
+          shiftStr,
           it.title,
           fmt(it.sbert_raw, 3),
+          matchedStr,
+          String(extraCount),
           fmt(it.ato_score, 3),
-          (it.matched_tropes || []).join(", ") || "-",
+          fmt(fScore, 3),
         ];
         const tr = el("tr");
         vals.forEach((v, ci) => {
+          const isNum = ci === 1 || ci === 2 || ci === 4 || ci >= 6;
           tr.appendChild(
             el("td", {
-              className: ci === 0 || ci === 2 || ci === 3 ? "num" : "",
+              className: isNum ? "num" : "",
               text: v,
               attrs: { "data-label": baseCols[ci] },
             })
@@ -1626,7 +1565,7 @@
       baseBtn.addEventListener("click", () => {
         state.showSbertBaseline = !state.showSbertBaseline;
         baseWrap.hidden = !state.showSbertBaseline;
-        baseBtn.textContent = state.showSbertBaseline ? "Sembunyikan Baseline" : "Tampilkan Baseline";
+        baseBtn.textContent = state.showSbertBaseline ? "Hide Baseline" : "Show Top-5 SBERT Baseline";
       });
     }
   }
@@ -1671,8 +1610,8 @@
     const corpusRel = Number((meta.corpus_rel_by_thr || {})[String(thr)] || 0);
     if (noteEl) {
       noteEl.textContent = useOrig
-        ? `Threshold relevansi: minimal ${thr} shared original tropes (total relevan di korpus: ${fmtInt(corpusRel)} buku).`
-        : `Mode ${meta.kind || "freetext"}: relevansi dihitung dari jumlah matched tropes >= ${thr} dalam pool kandidat.`;
+        ? `Relevance threshold: at least ${thr} shared original tropes (total relevant in corpus: ${fmtInt(corpusRel)} books).`
+        : `${meta.kind || "freetext"} mode: relevance is counted as >= ${thr} matched tropes within the candidate pool.`;
     }
 
     const pool = computeScoredPool(data.pool || [], state.lam);
@@ -1749,18 +1688,18 @@
     const grLink = $("#modal-goodreads-link");
 
     if (meta) meta.textContent = `Ratings: ${fmtInt(item.n_ratings)} | SBERT: ${fmt(item.sbert_raw, 4)} | ATO: ${fmt(item.ato_score, 4)}`;
-    if (title) title.textContent = item.title || "Detail Buku";
+    if (title) title.textContent = item.title || "Book Details";
     if (body) {
       clearNode(body);
-      body.appendChild(el("p", { text: stripHtml(item.description) || "Deskripsi lengkap tidak tersedia." }));
+      body.appendChild(el("p", { text: stripHtml(item.description) || "Full description is not available." }));
       if ((item.matched_tropes || []).length) {
-        body.appendChild(el("h4", { text: "Trope yang Sama (Cocok dengan Kueri)" }));
+        body.appendChild(el("h4", { text: "Shared Tropes (Matched with Query)" }));
         const wrap = el("div", { className: "rec-chips" });
         item.matched_tropes.forEach((t) => wrap.appendChild(el("span", { className: "badge badge-match", text: `#${t}` })));
         body.appendChild(wrap);
       }
       if ((item.extra_tropes || []).length) {
-        body.appendChild(el("h4", { text: "Nuansa Tambahan di Buku Ini" }));
+        body.appendChild(el("h4", { text: "Additional Tropes in This Book" }));
         const wrap2 = el("div", { className: "rec-chips" });
         item.extra_tropes.slice(0, 16).forEach((t) => wrap2.appendChild(el("span", { className: "badge badge-extra", text: `+${t}` })));
         body.appendChild(wrap2);
@@ -1768,7 +1707,7 @@
     }
 
     if (simBtn) {
-      const canSim = item.catalog_idx !== undefined && item.catalog_idx !== null && state.lastData?.eval_meta?.kind !== "sample";
+      const canSim = item.catalog_idx !== undefined && item.catalog_idx !== null;
       simBtn.hidden = !canSim;
       simBtn.onclick = () => {
         dlg.close();
@@ -1822,9 +1761,9 @@
     if (!lat || !headEl || !bodyEl) return;
 
     const modes = lat.modes || [];
-    if (metaEl) metaEl.textContent = `${modes.length} skenario benchmark tersimpan`;
+    if (metaEl) metaEl.textContent = `${modes.length} saved benchmark scenarios`;
 
-    const cols = ["Skenario", "Device", "Mean (ms)", "Median (ms)", "Min (ms)", "Max (ms)", "Speedup"];
+    const cols = ["Scenario", "Device", "Mean (ms)", "Median (ms)", "Min (ms)", "Max (ms)", "Speedup"];
     clearNode(headEl);
     const trH = el("tr");
     cols.forEach((c) => trH.appendChild(el("th", { text: c })));
@@ -1862,7 +1801,7 @@
     if (!box) return;
     clearNode(box);
     if (!modes.length) {
-      box.appendChild(el("div", { className: "empty-state", text: "Data benchmark latensi belum tersedia." }));
+      box.appendChild(el("div", { className: "empty-state", text: "Latency benchmark data is not yet available." }));
       return;
     }
 
@@ -1889,7 +1828,7 @@
       viewBox: `0 0 ${w} ${h}`,
       className: "svg-chart",
       role: "img",
-      "aria-label": "Grafik perbandingan mean latency skenario",
+      "aria-label": "Scenario mean latency comparison chart",
     });
 
     modes.forEach((row, i) => {
@@ -1948,7 +1887,7 @@
       const status = $("#lat-test-status");
       const resBox = $("#lat-test-results");
       btn.disabled = true;
-      if (status) status.textContent = "Menjalankan benchmark live vs precomputed...";
+      if (status) status.textContent = "Running live vs. pre-computed benchmark...";
       try {
         const res = await fetch("/api/latency-test", {
           method: "POST",
@@ -1957,7 +1896,7 @@
         });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const d = await res.json();
-        if (status) status.textContent = `Selesai untuk "${d.book_title}" (${d.device})`;
+        if (status) status.textContent = `Completed for "${d.book_title}" (${d.device})`;
         if (resBox) resBox.hidden = false;
 
         const kpis = $("#lat-test-kpis");
@@ -1965,9 +1904,9 @@
           clearNode(kpis);
           [
             { label: "Live Total", val: `${fmt(d.live?.total_ms, 2)} ms` },
-            { label: "Precomputed Total", val: `${fmt(d.precomputed?.total_ms, 2)} ms` },
+            { label: "Pre-computed Total", val: `${fmt(d.precomputed?.total_ms, 2)} ms` },
             { label: "Speedup", val: `${fmt(d.speedup, 1)}x` },
-            { label: "Reduksi Waktu", val: `${fmt(d.reduction_pct, 1)}%` },
+            { label: "Time Reduction", val: `${fmt(d.reduction_pct, 1)}%` },
           ].forEach((k) => {
             kpis.appendChild(
               el("div", { className: "kpi-card" }, el("span", { className: "kpi-label", text: k.label }), el("span", { className: "kpi-val", text: k.val }))
@@ -1980,8 +1919,8 @@
           clearNode(tbody);
           const cols = ["Mode", "Stage 1A (ms)", "Stage 1B (ms)", "Stage 2 (ms)", "Total (ms)"];
           [
-            { name: "Live SBERT", r: d.live || {} },
-            { name: "Precomputed", r: d.precomputed || {} },
+            { name: "Live Inference (BART + SBERT)", r: d.live || {} },
+            { name: "Pre-computed Lookup", r: d.precomputed || {} },
           ].forEach((item) => {
             const vals = [
               item.name,
@@ -1998,7 +1937,7 @@
           });
         }
       } catch (err) {
-        if (status) status.textContent = `Gagal menjalankan tes latensi: ${err.message}`;
+        if (status) status.textContent = `Failed to run latency test: ${err.message}`;
       } finally {
         btn.disabled = false;
       }
@@ -2046,7 +1985,7 @@
     fillDynamicTable("#thr-eval-head", "#thr-eval-body", ev.threshold_table);
 
     const rawEl = $("#raw-eval-md");
-    if (rawEl) rawEl.textContent = noEmDash(ev.raw_md || "eval.md tidak ditemukan.");
+    if (rawEl) rawEl.textContent = noEmDash(ev.raw_md || "eval.md not found.");
 
     renderOfflineCharts(ev.json || {});
   }
@@ -2060,7 +1999,7 @@
       const ndcg = json.ndcg || {};
       const entries = Object.entries(ndcg);
       if (!entries.length) {
-        barsBox.appendChild(el("div", { className: "empty-state", text: "Ringkasan metrik JSON belum tersedia." }));
+        barsBox.appendChild(el("div", { className: "empty-state", text: "JSON metric summary is not yet available." }));
       } else {
         const w = 580;
         const h = 240;
@@ -2071,7 +2010,7 @@
         const innerW = w - padL - padR;
         const innerH = h - padT - padB;
         const rowH = innerH / entries.length;
-        const svg = svgEl("svg", { viewBox: `0 0 ${w} ${h}`, className: "svg-chart", role: "img", "aria-label": "Perbandingan nDCG@10 antar model" });
+        const svg = svgEl("svg", { viewBox: `0 0 ${w} ${h}`, className: "svg-chart", role: "img", "aria-label": "nDCG@10 comparison across models" });
 
         entries.forEach(([name, val], i) => {
           const y = padT + i * rowH + rowH * 0.16;
@@ -2099,7 +2038,7 @@
       const sweepMap = json.lam_sweep || {};
       const entries = Object.entries(sweepMap).sort((a, b) => Number(a[0]) - Number(b[0]));
       if (!entries.length) {
-        sweepBox.appendChild(el("div", { className: "empty-state", text: "Data lambda sweep belum tersedia." }));
+        sweepBox.appendChild(el("div", { className: "empty-state", text: "Lambda sweep data is not yet available." }));
       } else {
         const w = 520;
         const h = 240;
@@ -2109,7 +2048,7 @@
         const padB = 34;
         const innerW = w - padL - padR;
         const innerH = h - padT - padB;
-        const svg = svgEl("svg", { viewBox: `0 0 ${w} ${h}`, className: "svg-chart", role: "img", "aria-label": "Kurva nDCG@10 terhadap lambda" });
+        const svg = svgEl("svg", { viewBox: `0 0 ${w} ${h}`, className: "svg-chart", role: "img", "aria-label": "nDCG@10 curve across lambda values" });
 
         const vals = entries.map(([, v]) => Number(v || 0));
         const minV = Math.min(...vals, 0.45);
@@ -2138,13 +2077,84 @@
     }
   }
 
+  function renderExtractionEval(ext) {
+    const metaEl = $("#ext-eval-meta");
+    if (!ext) {
+      if (metaEl) metaEl.textContent = "Run evaluate_extraction_methods.py to generate results/extraction_eval.json";
+      return;
+    }
+    const cfg = ext.config || {};
+    if (metaEl) {
+      metaEl.textContent = `${fmtInt(cfg.n_test_full)} Test Queries | Zero-Shot N=${cfg.n_zeroshot || 0} | lambda=${cfg.lam ?? 0.6} | K=${cfg.k ?? 10}`;
+    }
+
+    const s1aOrder = ["bart_finetuned", "modular_fast", "closed_vocab", "bart_zeroshot"];
+    const s1aRows = s1aOrder
+      .filter((k) => ext.stage1a && ext.stage1a[k])
+      .map((k) => {
+        const r = ext.stage1a[k];
+        return [
+          r.label,
+          String(r.n_queries),
+          fmt(r.avg_tags, 2),
+          fmt(r.p5, 3),
+          fmt(r.p10, 3),
+          fmt(r.r10, 3),
+          fmt(r.f1_10, 3),
+          `${fmt(r.halluc_pct, 2)}%`,
+          r.avg_ms !== null && r.avg_ms !== undefined ? fmt(r.avg_ms, 2) : "-",
+        ];
+      });
+    fillDynamicTable("#ext-s1a-head", "#ext-s1a-body", {
+      headers: ["Extraction Method", "N", "Avg Tags", "P@5", "P@10", "R@10", "F1@10", "Hallucination", "Stage 1A (ms)"],
+      rows: s1aRows,
+    });
+
+    const s2Order = ["sbert_only", "bart_finetuned", "modular_fast", "closed_vocab", "bart_zeroshot"];
+    const s2Rows = s2Order
+      .filter((k) => ext.stage2 && ext.stage2[k])
+      .map((k) => {
+        const r = ext.stage2[k];
+        const ci = r.ndcg_ci || [0, 0];
+        return [
+          r.label,
+          String(r.n_queries),
+          `${fmt(r.ndcg, 3)} [${fmt(ci[0], 3)}, ${fmt(ci[1], 3)}]`,
+          fmt(r.mrr, 3),
+          fmt(r.p, 3),
+          fmt(r.seren, 3),
+          r.tmr !== null && r.tmr !== undefined ? fmt(r.tmr, 3) : "-",
+          k === "sbert_only" ? "-" : fmt(r.p_vs_sbert, 4),
+          r.p_vs_bart !== null && r.p_vs_bart !== undefined ? fmt(r.p_vs_bart, 4) : "-",
+        ];
+      });
+    fillDynamicTable("#ext-s2-head", "#ext-s2-body", {
+      headers: ["System / Stage 1A Method", "N", "nDCG@10 [95% CI]", "MRR", "P@10", "Serendipity", "Trope Match", "p vs SBERT", "p vs BART"],
+      rows: s2Rows,
+    });
+
+    const thrRows = (ext.thresholds || []).map((tr) => {
+      const cell = (k) => (tr[k] ? `${fmt(tr[k].ndcg, 3)} (${fmt(tr[k].p10, 3)})` : "-");
+      return [
+        String(tr.thr),
+        cell("sbert_only"),
+        cell("bart_finetuned"),
+        cell("modular_fast"),
+        cell("closed_vocab"),
+        cell("bart_zeroshot"),
+      ];
+    });
+    fillDynamicTable("#ext-thr-head", "#ext-thr-body", {
+      headers: ["Threshold", "SBERT-Only", "Fine-tuned BART", "Modular Fast (k-NN+IDF)", "Fast Closed-Vocab", "BART Zero-Shot"],
+      rows: thrRows,
+    });
+  }
+
   // ---------- Human Study ----------
 
   function renderHumanStudy(hs) {
     if (!hs) return;
     renderHumanStudySummary(hs.summary);
-    const items = hs.study_items?.queries || hs.study_items || [];
-    renderHumanStudyForm(Array.isArray(items) ? items : []);
   }
 
   function renderHumanStudySummary(sum) {
@@ -2154,7 +2164,7 @@
     const hasData = sum && sum.status === "ok" && Number(sum.n_rows || 0) > 0;
 
     if (!hasData) {
-      if (note) note.textContent = "Belum ada respons tersimpan.";
+      if (note) note.textContent = "No responses saved yet.";
       if (empty) empty.hidden = false;
       if (dataView) dataView.hidden = true;
       return;
@@ -2163,17 +2173,22 @@
     if (empty) empty.hidden = true;
     if (dataView) dataView.hidden = false;
     if (note) {
-      note.textContent = `${sum.n_respondents || 0} responden | ${sum.n_rows || 0} baris evaluasi`;
+      note.textContent = `${sum.n_respondents || 0} respondents | ${sum.n_rows || 0} evaluation rows`;
     }
+
+    const bfyRel = sum.bookforyou_relevance_mean ?? sum.hybrid_relevance_mean;
+    const sbertRel = sum.sbert_relevance_mean;
+    const bfyWinPct = sum.bookforyou_win_rate_pct ?? sum.hybrid_pref_pct;
+    const sbertWinPct = sum.sbert_win_rate_pct;
 
     const kpis = $("#hp-kpis");
     if (kpis) {
       clearNode(kpis);
       [
-        { label: "Responden", val: String(sum.n_respondents || 0) },
-        { label: "Mean Relevance Hybrid", val: fmt(sum.hybrid_relevance_mean, 2) },
-        { label: "Mean Relevance SBERT", val: fmt(sum.sbert_relevance_mean, 2) },
-        { label: "Preferensi Hybrid", val: `${fmt(sum.hybrid_pref_pct, 1)}%` },
+        { label: "Respondents", val: String(sum.n_respondents || 0) },
+        { label: "BookForYou Mean Relevance", val: fmt(bfyRel, 2) },
+        { label: "SBERT Mean Relevance", val: fmt(sbertRel, 2) },
+        { label: "BookForYou Preference", val: `${fmt(bfyWinPct, 1)}%` },
       ].forEach((k) => {
         kpis.appendChild(
           el("div", { className: "kpi-card" }, el("span", { className: "kpi-label", text: k.label }), el("span", { className: "kpi-val", text: k.val }))
@@ -2186,10 +2201,10 @@
       clearNode(chartBox);
       const w = 480;
       const h = 160;
-      const svg = svgEl("svg", { viewBox: `0 0 ${w} ${h}`, className: "svg-chart", role: "img", "aria-label": "Skor relevansi rata-rata" });
+      const svg = svgEl("svg", { viewBox: `0 0 ${w} ${h}`, className: "svg-chart", role: "img", "aria-label": "Mean relevance scores" });
       const items = [
-        { label: "Hybrid", val: Number(sum.hybrid_relevance_mean || 0), color: "#6366f1" },
-        { label: "SBERT", val: Number(sum.sbert_relevance_mean || 0), color: "#94a3b8" },
+        { label: "BookForYou", val: Number(bfyRel || 0), color: "#6366f1" },
+        { label: "SBERT", val: Number(sbertRel || 0), color: "#94a3b8" },
         { label: "Explainability", val: Number(sum.explainability_mean || 0), color: "#10b981" },
       ];
       items.forEach((it, i) => {
@@ -2210,13 +2225,17 @@
     const compBody = $("#hp-comp-body");
     if (compBody) {
       clearNode(compBody);
-      const compCols = ["Metrik", "Nilai"];
-      [
-        ["Hybrid Relevance Mean", fmt(sum.hybrid_relevance_mean, 3)],
-        ["SBERT Relevance Mean", fmt(sum.sbert_relevance_mean, 3)],
-        ["Explainability Mean", fmt(sum.explainability_mean, 3)],
-        ["Preferensi Hybrid (%)", `${fmt(sum.hybrid_pref_pct, 1)}%`],
-      ].forEach((r) => {
+      const compCols = ["Evaluation Dimension", "SBERT-Only", "BookForYou (Hybrid)"];
+      const off = sum.offline_comparison || {};
+      const rowsComp = [
+        ["Story Relevance (1-5)", fmt(sbertRel, 2), fmt(bfyRel, 2)],
+        ["Preference Share (%)", `${fmt(sbertWinPct, 1)}% (${sum.sbert_wins ?? 0})`, `${fmt(bfyWinPct, 1)}% (${sum.bookforyou_wins ?? 0})`],
+        ["Explainability (1-5)", "-", fmt(sum.explainability_mean, 2)],
+      ];
+      if (off.hybrid_ndcg10 !== null && off.hybrid_ndcg10 !== undefined) {
+        rowsComp.push(["Offline nDCG@10", fmt(off.sbert_ndcg10, 3), fmt(off.hybrid_ndcg10, 3)]);
+      }
+      rowsComp.forEach((r) => {
         const tr = el("tr");
         r.forEach((v, ci) => {
           tr.appendChild(el("td", { className: ci > 0 ? "num" : "", text: v, attrs: { "data-label": compCols[ci] } }));
@@ -2226,77 +2245,42 @@
     }
 
     const statsNote = $("#hp-stats-note");
-    if (statsNote) statsNote.textContent = sum.stats_note || "";
+    if (statsNote) {
+      if (sum.stats_note) {
+        statsNote.textContent = sum.stats_note;
+      } else {
+        const parts = [];
+        if (sum.wilcoxon_p !== null && sum.wilcoxon_p !== undefined) parts.push(`Wilcoxon p = ${sum.wilcoxon_p}`);
+        if (sum.binom_p !== null && sum.binom_p !== undefined) parts.push(`Binomial p = ${sum.binom_p}`);
+        statsNote.textContent = parts.join(" | ");
+      }
+    }
 
     const perqBody = $("#hp-perq-body");
     if (perqBody) {
       clearNode(perqBody);
-      const pCols = ["Kueri", "N", "Hybrid Mean", "SBERT Mean", "Explainability", "Pref Hybrid"];
+      const pCols = [
+        "Query", "Reference Book", "N", "SBERT Relevance",
+        "BookForYou Relevance", "Explainability", "BookForYou Wins", "SBERT Wins",
+      ];
       (sum.per_query || []).forEach((q) => {
         const vals = [
           q.query_id || "-",
-          String(q.n || 0),
-          fmt(q.hybrid_mean, 2),
+          q.book_title || "-",
+          String(q.n_responses ?? q.n ?? 0),
           fmt(q.sbert_mean, 2),
+          fmt(q.bookforyou_mean ?? q.hybrid_mean, 2),
           fmt(q.explainability_mean, 2),
-          `${fmt(q.hybrid_pref_pct, 1)}%`,
+          String(q.bookforyou_wins ?? 0),
+          String(q.sbert_wins ?? 0),
         ];
         const tr = el("tr");
         vals.forEach((v, ci) => {
-          tr.appendChild(el("td", { className: ci > 0 ? "num" : "", text: v, attrs: { "data-label": pCols[ci] } }));
+          tr.appendChild(el("td", { className: ci >= 2 ? "num" : "", text: v, attrs: { "data-label": pCols[ci] } }));
         });
         perqBody.appendChild(tr);
       });
     }
-  }
-
-  function renderHumanStudyForm(items) {
-    const container = $("#hp-questions-container");
-    if (!container) return;
-    clearNode(container);
-    if (!items.length) {
-      container.appendChild(el("div", { className: "empty-state", text: "Paket kuesioner belum tersedia." }));
-      return;
-    }
-
-    items.forEach((it) => {
-      const qid = it.query_id || "Q";
-      const listA = el("ul", { className: "blind-list" });
-      (it.list_a || []).slice(0, 5).forEach((b) => listA.appendChild(el("li", { text: b.title || String(b) })));
-      const listB = el("ul", { className: "blind-list" });
-      (it.list_b || []).slice(0, 5).forEach((b) => listB.appendChild(el("li", { text: b.title || String(b) })));
-
-      const card = el(
-        "div",
-        { className: "hp-q-card", dataset: { qid } },
-        el("h4", { text: `${qid}: ${it.title || it.query_title || ""}` }),
-        el("p", { className: "muted", text: stripHtml(it.description_short || it.query_synopsis || "") }),
-        el(
-          "div",
-          { className: "blind-grid" },
-          el("div", { className: "blind-col" }, el("strong", { text: "Sistem A" }), listA),
-          el("div", { className: "blind-col" }, el("strong", { text: "Sistem B" }), listB)
-        ),
-        el(
-          "div",
-          { className: "hp-ratings-grid" },
-          makeSelectField(`Rel. Sistem A (${qid})`, `rel_a_${qid}`, [1, 2, 3, 4, 5], 4),
-          makeSelectField(`Rel. Sistem B (${qid})`, `rel_b_${qid}`, [1, 2, 3, 4, 5], 4),
-          makeSelectField(`Explainability (${qid})`, `exp_${qid}`, [1, 2, 3, 4, 5], 4),
-          makeSelectField(`Preferensi (${qid})`, `pref_${qid}`, ["Sistem A", "Sistem B", "Setara"], "Sistem A")
-        )
-      );
-      container.appendChild(card);
-    });
-  }
-
-  function makeSelectField(labelText, name, options, defVal) {
-    const sel = el("select", { attrs: { name } });
-    options.forEach((o) => {
-      sel.appendChild(el("option", { text: String(o), attrs: { value: String(o) } }));
-    });
-    sel.value = String(defVal);
-    return el("label", { className: "field-col" }, el("span", { text: labelText }), sel);
   }
 
   function initHumanStudyActions() {
@@ -2316,42 +2300,7 @@
           const d = await res.json();
           renderHumanStudySummary(d.summary);
         } catch (err) {
-          showStatus(`Gagal upload CSV: ${err.message}`, true);
-        }
-      });
-    }
-
-    const form = $("#hp-respondent-form");
-    if (form) {
-      form.addEventListener("submit", async (e) => {
-        e.preventDefault();
-        const fb = $("#hp-submit-feedback");
-        const respId = ($("#hp-resp-id")?.value || "").trim() || "R-anon";
-        const notes = ($("#hp-notes")?.value || "").trim();
-        const cards = $$(".hp-q-card", form);
-        const answers = cards.map((c) => {
-          const qid = c.dataset.qid;
-          return {
-            query_id: qid,
-            relevance_a: Number($(`[name="rel_a_${qid}"]`, c)?.value || 4),
-            relevance_b: Number($(`[name="rel_b_${qid}"]`, c)?.value || 4),
-            explainability: Number($(`[name="exp_${qid}"]`, c)?.value || 4),
-            preference: $(`[name="pref_${qid}"]`, c)?.value || "Sistem A",
-          };
-        });
-
-        try {
-          const res = await fetch("/api/human-study/submit", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ respondent_id: respId, notes, answers }),
-          });
-          if (!res.ok) throw new Error(`HTTP ${res.status}`);
-          const d = await res.json();
-          if (fb) fb.textContent = `Tersimpan untuk ${d.respondent_id}.`;
-          if (d.summary) renderHumanStudySummary(d.summary);
-        } catch (err) {
-          if (fb) fb.textContent = `Gagal menyimpan: ${err.message}`;
+          showStatus(`Failed to upload CSV: ${err.message}`, true);
         }
       });
     }
@@ -2381,7 +2330,7 @@
 
       const hdrMeta = $("#header-meta");
       if (hdrMeta) {
-        hdrMeta.textContent = `${fmtInt(boot.catalog_size)} buku | ${fmtInt(boot.vocab_size)} tropes | ${boot.has_cuda ? boot.gpu_name || "CUDA" : "CPU"}`;
+        hdrMeta.textContent = `${fmtInt(boot.catalog_size)} books | ${fmtInt(boot.vocab_size)} tropes | ${boot.has_cuda ? boot.gpu_name || "CUDA" : "CPU"}`;
       }
       if (boot.hardware) renderHardwareSpecs(boot.hardware);
 
@@ -2389,11 +2338,12 @@
       setQueryMode("freetext");
       renderLatencySection(boot.latency);
       renderOfflineEval(boot.eval);
+      renderExtractionEval(boot.extraction_eval);
       renderHumanStudy(boot.human_study);
 
       await fetchRecommend();
     } catch (err) {
-      showStatus(`Gagal memuat bootstrap: ${err.message}`, true);
+      showStatus(`Failed to load application data: ${err.message}`, true);
     }
   }
 

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="id">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -11,113 +11,104 @@
       document.querySelector('meta[name="color-scheme"]').content = saved ? saved : "light dark";
     } catch (_) {}
   </script>
-  <title>BookForYou : Rekomendasi Buku Berbasis Trope</title>
+  <title>BookForYou: Trope-Based Book Recommendation</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,600;6..72,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/static/styles.css">
 </head>
 <body>
-  <a class="skip-link" href="#main-content">Lewati ke konten utama</a>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
 
   <header class="site-header">
     <div class="header-inner">
       <div class="brand-block">
         <h1 class="brand-title">BookForYou</h1>
-        <span class="brand-meta" id="header-meta">Memuat katalog...</span>
+        <span class="brand-meta" id="header-meta">Loading catalog...</span>
       </div>
 
-      <nav class="header-nav" aria-label="Navigasi utama">
-        <div class="tablist" role="tablist" aria-label="Bagian BookForYou">
+      <nav class="header-nav" aria-label="Main navigation">
+        <div class="tablist" role="tablist" aria-label="BookForYou sections">
           <button type="button" class="tab-btn" role="tab" id="tab-demo" aria-selected="true" tabindex="0" data-panel="panel-demo">
-            Rekomendasi
+            Recommendations
           </button>
           <button type="button" class="tab-btn" role="tab" id="tab-latency" aria-selected="false" tabindex="-1" data-panel="panel-latency">
-            Latensi
+            Latency
           </button>
           <button type="button" class="tab-btn" role="tab" id="tab-eval" aria-selected="false" tabindex="-1" data-panel="panel-eval">
-            Evaluasi &amp; Human Study
+            Evaluation &amp; Human Study
           </button>
         </div>
       </nav>
 
       <div class="header-actions">
-        <button type="button" id="open-shelf-btn" class="theme-btn" aria-label="Buka Rak Bacaan Saya">
-          <span>Rak Saya</span>
+        <button type="button" id="open-shelf-btn" class="theme-btn" aria-label="Open My Reading Shelf">
+          <span>My Shelf</span>
           <span class="shelf-badge" id="shelf-count">0</span>
         </button>
-        <button type="button" id="theme-toggle" class="theme-btn" aria-label="Ubah tema warna">
+        <button type="button" id="theme-toggle" class="theme-btn" aria-label="Toggle color theme">
           <span class="theme-icon" aria-hidden="true"></span>
-          <span class="theme-label">Mode Gelap</span>
+          <span class="theme-label">Dark Mode</span>
         </button>
       </div>
     </div>
   </header>
 
   <main id="main-content" class="main-shell">
-    <!-- ==================== PANEL 1: REKOMENDASI ==================== -->
+    <!-- ==================== PANEL 1: RECOMMENDATIONS ==================== -->
     <section id="panel-demo" role="tabpanel" aria-labelledby="tab-demo" tabindex="0">
       <div class="panel-inner">
         <div class="page-stack">
 
           <!-- 1. PROMINENT INPUT HERO -->
-          <section class="input-hero" aria-label="Panel Input Kueri">
+          <section class="input-hero" aria-label="Query Input Panel">
             <div class="input-hero-head">
               <div>
-                <div class="eyebrow">Langkah 1 : Masukkan Kueri Buku</div>
-                <h2 class="section-title">Cari Buku Berdasarkan Sinopsis atau Katalog</h2>
+                <div class="eyebrow">Step 1: Enter a Book Query</div>
+                <h2 class="section-title">Find Books by Synopsis or Catalog</h2>
               </div>
 
-              <div class="mode-pills" role="group" aria-label="Pilih sumber kueri">
-                <button type="button" class="mode-pill active" data-qmode="freetext">Tulis Sinopsis</button>
-                <button type="button" class="mode-pill" data-qmode="tropes">Racik Trope</button>
-                <button type="button" class="mode-pill" data-qmode="catalog">Pilih dari Katalog</button>
-                <button type="button" class="mode-pill" data-qmode="sample">Studi Kasus (5 Buku)</button>
+              <div class="mode-pills" role="group" aria-label="Select query source">
+                <button type="button" class="mode-pill active" data-qmode="freetext">Write Synopsis</button>
+                <button type="button" class="mode-pill" data-qmode="tropes">Blend Tropes</button>
+                <button type="button" class="mode-pill" data-qmode="catalog">Choose from Catalog</button>
               </div>
             </div>
 
             <!-- Mode A: Free-Text Synopsis Input -->
             <div id="input-freetext" class="synopsis-input-wrap">
-              <label class="visually-hidden" for="freetext-area">Sinopsis buku dalam bahasa Inggris</label>
+              <label class="visually-hidden" for="freetext-area">Book synopsis in English</label>
               <textarea
                 id="freetext-area"
                 class="synopsis-textarea"
-                placeholder="Tempel atau tulis sinopsis buku berbahasa Inggris di sini... Contoh: Sent to a hidden academy of magic and deadly trials, a fierce young mage must survive alongside her arrogant rival..."
+                placeholder="Paste or write a book synopsis in English here... Example: Sent to a hidden academy of magic and deadly trials, a fierce young mage must survive alongside her arrogant rival..."
               ></textarea>
               <div class="quick-examples">
-                <span class="quick-label">Contoh cepat:</span>
+                <span class="quick-label">Quick examples:</span>
                 <div id="ft-preset-buttons" class="pill-row"></div>
               </div>
             </div>
 
-            <!-- Mode B: Catalog Selection (Presets + Search) -->
+            <!-- Mode B: Catalog Selection (Search) -->
             <div id="input-catalog" class="synopsis-input-wrap" hidden>
               <div class="catalog-toolbar">
                 <div class="search-input-group">
-                  <input type="search" id="catalog-search-input" class="text-input" placeholder="Cari judul atau trope di 22.656 buku (contoh: red queen, witch, school)...">
-                  <button type="button" id="catalog-search-btn" class="btn-secondary">Cari</button>
+                  <input type="search" id="catalog-search-input" class="text-input" placeholder="Search titles or tropes across 22,656 books (e.g., red queen, witch, school)...">
+                  <button type="button" id="catalog-search-btn" class="btn-secondary">Search</button>
                 </div>
-                <button type="button" id="toggle-presets-btn" class="btn-secondary">5 Preset Demo</button>
               </div>
 
               <div id="selected-books-bar" class="selected-chips-bar" hidden></div>
               <div id="catalog-search-results" class="search-results-dropdown" hidden></div>
-              <div id="preset-grid" class="preset-grid"></div>
-            </div>
-
-            <!-- Mode C: Sample 5-Book Case Study -->
-            <div id="input-sample" class="synopsis-input-wrap" hidden>
-              <p class="section-sub">Pilih 1 atau lebih buku kueri dari studi kasus laporan (<code>data/sample.json</code>, kandidat A sampai E):</p>
-              <div id="sample-grid" class="preset-grid"></div>
             </div>
 
             <!-- Mode D: Trope Blender (Webnovel / AO3 Tag Picker) -->
             <div id="input-tropes" class="synopsis-input-wrap" hidden>
               <div class="catalog-toolbar">
                 <div class="search-input-group">
-                  <input type="search" id="trope-picker-search" class="text-input" placeholder="Filter daftar trope (contoh: magic, enemies, mystery, school)...">
+                  <input type="search" id="trope-picker-search" class="text-input" placeholder="Filter trope list (e.g., magic, enemies, mystery, school)...">
                 </div>
-                <span class="muted" id="selected-tropes-count">0 trope dipilih</span>
+                <span class="muted" id="selected-tropes-count">0 tropes selected</span>
               </div>
               <div id="trope-picker-grid" class="trope-picker-grid"></div>
             </div>
@@ -126,29 +117,29 @@
             <div class="input-action-bar">
               <div class="inline-settings">
                 <label class="inline-field" id="exec-mode-wrap">
-                  <span>Metode Ekstraksi:</span>
+                  <span>Extraction Method:</span>
                   <select id="exec-mode-select" class="select-input"></select>
                 </label>
                 <label class="inline-field" id="device-wrap" hidden>
-                  <span>Perangkat:</span>
+                  <span>Device:</span>
                   <select id="device-select" class="select-input">
-                    <option value="auto">Otomatis</option>
+                    <option value="auto">Auto</option>
                     <option value="cpu">CPU</option>
                   </select>
                 </label>
               </div>
 
               <button type="button" id="run-recommend-btn" class="btn-primary">
-                Cari Rekomendasi
+                Find Recommendations
               </button>
             </div>
           </section>
 
           <!-- 1B. CURATED BOOKSTORE SHELF -->
-          <section class="curated-shelf" aria-label="Rak Kurasi Cepat">
+          <section class="curated-shelf" aria-label="Quick Curated Shelves">
             <div class="curated-shelf-head">
-              <span class="eyebrow">Jelajah Cepat ala Toko Buku</span>
-              <span class="muted">Klik tema untuk langsung mengisi rak rekomendasi</span>
+              <span class="eyebrow">Bookstore Quick Browse</span>
+              <span class="muted">Click a theme to instantly populate recommendations</span>
             </div>
             <div id="curated-shelf-row" class="curated-shelf-row"></div>
           </section>
@@ -160,30 +151,30 @@
             <div class="progress-head">
               <div class="progress-title-wrap">
                 <span class="spinner" aria-hidden="true"></span>
-                <strong id="progress-stage-label">Memproses rekomendasi...</strong>
+                <strong id="progress-stage-label">Processing recommendations...</strong>
               </div>
               <span class="progress-timer" id="progress-elapsed">0.0s</span>
             </div>
             <div class="progress-steps" id="progress-steps">
-              <span class="p-step" data-pstep="0">1. Menyiapkan Kueri</span>
-              <span class="p-step" data-pstep="1">2. Ekstraksi Trope (1A)</span>
+              <span class="p-step" data-pstep="0">1. Preparing Query</span>
+              <span class="p-step" data-pstep="1">2. Trope Extraction (1A)</span>
               <span class="p-step" data-pstep="2">3. SBERT Retrieval (1B)</span>
               <span class="p-step" data-pstep="3">4. Late-Fusion ATO (2)</span>
             </div>
           </div>
 
           <!-- 2. SLIM STICKY FUSION BAR -->
-          <div class="sticky-fusion-bar" aria-label="Kontrol bobot Late Fusion">
+          <div class="sticky-fusion-bar" aria-label="Late Fusion weight controls">
             <div class="fusion-slider-cluster">
               <div class="fusion-label-box">
                 <div class="fusion-val" id="lambda-readout">lambda = 0.50</div>
                 <div class="fusion-split" id="lambda-split-tag">50% SBERT | 50% ATO</div>
               </div>
 
-              <label class="visually-hidden" for="lambda-slider">Bobot Late Fusion lambda</label>
+              <label class="visually-hidden" for="lambda-slider">Late Fusion weight lambda</label>
               <input type="range" id="lambda-slider" class="range-input" min="0" max="1" step="0.01" value="0.50">
 
-              <div class="preset-lam-group" role="group" aria-label="Preset bobot lambda">
+              <div class="preset-lam-group" role="group" aria-label="Lambda weight presets">
                 <button type="button" class="lam-pill" data-lam="1">SBERT (1.0)</button>
                 <button type="button" class="lam-pill active" data-lam="0.5">Hybrid (0.5)</button>
                 <button type="button" class="lam-pill" data-lam="0">ATO (0.0)</button>
@@ -191,13 +182,13 @@
             </div>
 
             <div class="fusion-right-controls">
-              <div class="mini-seg" id="topk-group" role="group" aria-label="Jumlah rekomendasi">
+              <div class="mini-seg" id="topk-group" role="group" aria-label="Number of recommendations">
                 <button type="button" class="active" data-topk="5">Top 5</button>
                 <button type="button" data-topk="10">Top 10</button>
               </div>
-              <div class="mini-seg" id="viewmode-group" role="group" aria-label="Mode tampilan">
-                <button type="button" class="active" data-vmode="single">Daftar</button>
-                <button type="button" class="mini-seg-btn" data-vmode="split">Bandingkan</button>
+              <div class="mini-seg" id="viewmode-group" role="group" aria-label="View mode">
+                <button type="button" class="active" data-vmode="single">List</button>
+                <button type="button" class="mini-seg-btn" data-vmode="split">Compare</button>
               </div>
             </div>
           </div>
@@ -206,21 +197,21 @@
           <article class="query-summary-card" id="query-summary-card">
             <div class="query-summary-top">
               <div>
-                <div class="eyebrow" id="query-meta">Kueri Aktif</div>
-                <h3 class="query-title" id="query-title">Memuat...</h3>
+                <div class="eyebrow" id="query-meta">Active Query</div>
+                <h3 class="query-title" id="query-title">Loading...</h3>
               </div>
               <div class="latency-badge-group">
-                <span class="latency-pill accent" id="tel-total">Latensi: -</span>
+                <span class="latency-pill accent" id="tel-total">Latency: -</span>
                 <span class="latency-pill" id="tel-detail">Stage 1a: - | 1b: - | 2: -</span>
               </div>
             </div>
             <p class="query-desc-short" id="query-desc"></p>
             <details id="query-more-details" class="inline-details" hidden>
-              <summary>Lihat sinopsis lengkap kueri</summary>
+              <summary>View full query synopsis</summary>
               <div id="query-full-body" class="query-full-body"></div>
             </details>
             <div class="trope-filter-head">
-              <span class="quick-label">Trope Kueri T_q (klik pil untuk sorot buku yang cocok):</span>
+              <span class="quick-label">Query Tropes T_q (click a pill to highlight matching books):</span>
               <button type="button" id="clear-trope-filter" class="link-btn" hidden>Reset filter</button>
             </div>
             <div class="pill-row" id="query-tropes-row"></div>
@@ -228,17 +219,17 @@
 
           <!-- 4. PROGRESSIVE DISCLOSURE SUB-TABS -->
           <div class="subtab-bar">
-            <div class="subtab-list" role="group" aria-label="Tampilan hasil dan analisis">
-              <button type="button" class="subtab-btn active" data-subpanel="sub-recs">Hasil Rekomendasi</button>
-              <button type="button" class="subtab-btn" data-subpanel="sub-math">Bedah Perhitungan</button>
-              <button type="button" class="subtab-btn" data-subpanel="sub-eval">Evaluasi Kueri</button>
+            <div class="subtab-list" role="group" aria-label="Results and analysis views">
+              <button type="button" class="subtab-btn active" data-subpanel="sub-recs">Recommendations</button>
+              <button type="button" class="subtab-btn" data-subpanel="sub-math">Score Breakdown</button>
+              <button type="button" class="subtab-btn" data-subpanel="sub-eval">Query Evaluation</button>
             </div>
             <div class="subtab-right">
-              <div class="mini-seg" id="layout-mode-group" role="group" aria-label="Layout kartu">
-                <button type="button" class="active" data-layout="grid">Etalase</button>
-                <button type="button" data-layout="list">Detail</button>
+              <div class="mini-seg" id="layout-mode-group" role="group" aria-label="Card layout">
+                <button type="button" class="active" data-layout="grid">Showcase</button>
+                <button type="button" data-layout="list">Detailed</button>
               </div>
-              <div class="formula-hint" id="formula-caption">Skor = 0.50 x SBERT + 0.50 x ATO</div>
+              <div class="formula-hint" id="formula-caption">Score = 0.50 x SBERT + 0.50 x ATO</div>
             </div>
           </div>
 
@@ -249,11 +240,11 @@
             <div id="rec-list" class="rec-list"></div>
             <div id="split-view" class="split-grid" hidden>
               <div class="split-col">
-                <h3 class="split-col-title">Baseline SBERT-Only (lambda = 1.00)</h3>
+                <h3 class="split-col-title">SBERT-Only Baseline (lambda = 1.00)</h3>
                 <div id="split-sbert-list" class="rec-list"></div>
               </div>
               <div class="split-col">
-                <h3 class="split-col-title" id="split-hybrid-heading">BookForYou Aktif (lambda = 0.50)</h3>
+                <h3 class="split-col-title" id="split-hybrid-heading">Active BookForYou (lambda = 0.50)</h3>
                 <div id="split-hybrid-list" class="rec-list"></div>
               </div>
             </div>
@@ -266,11 +257,11 @@
             <div class="card">
               <div class="section-head-row">
                 <div>
-                  <h3 class="section-title" id="math-table-heading">Transparansi Perhitungan Real-Time</h3>
-                  <p class="section-sub">Klik tombol detail pada kartu untuk melihat sinopsis dan semua daftar trope.</p>
+                  <h3 class="section-title" id="math-table-heading">Real-Time Calculation Breakdown</h3>
+                  <p class="section-sub">Click the details button on any card to view its synopsis and complete trope list.</p>
                 </div>
                 <button type="button" id="toggle-sbert-baseline-btn" class="btn-secondary">
-                  Tampilkan Top-5 Baseline SBERT
+                  Show Top-5 SBERT Baseline
                 </button>
               </div>
               <div tabindex="0" role="region" aria-labelledby="math-table-heading" class="table-wrapper">
@@ -279,15 +270,15 @@
                     <tr>
                       <th>Rank</th>
                       <th class="num">SBERT</th>
-                      <th class="num">Geser</th>
-                      <th>Judul Buku</th>
+                      <th class="num">Shift</th>
+                      <th>Book Title</th>
                       <th class="num">SBERT</th>
-                      <th class="num">Trope Cocok</th>
-                      <th class="num">Tag Tambahan</th>
+                      <th class="num">Matched Tropes</th>
+                      <th class="num">Extra Tags</th>
                       <th class="num">ATO</th>
                       <th class="num">lambda*SBERT</th>
                       <th class="num">(1-lambda)*ATO</th>
-                      <th class="num">Skor Akhir</th>
+                      <th class="num">Final Score</th>
                     </tr>
                   </thead>
                   <tbody id="math-table-body"></tbody>
@@ -295,20 +286,20 @@
               </div>
 
               <div id="sbert-baseline-wrap" class="sub-table-wrap" hidden>
-                <div class="eyebrow" id="sbert-baseline-heading">Pembanding: Top-5 Baseline SBERT-Only &amp; Posisi Akhirnya</div>
+                <div class="eyebrow" id="sbert-baseline-heading">Comparison: Top-5 SBERT-Only Baseline &amp; Final Rank</div>
                 <div tabindex="0" role="region" aria-labelledby="sbert-baseline-heading" class="table-wrapper">
                   <table class="data-table">
                     <thead>
                       <tr>
-                        <th>Rank SBERT</th>
-                        <th class="num">Rank Akhir</th>
-                        <th class="num">Geser</th>
-                        <th>Judul Buku</th>
+                        <th>SBERT Rank</th>
+                        <th class="num">Final Rank</th>
+                        <th class="num">Shift</th>
+                        <th>Book Title</th>
                         <th class="num">SBERT</th>
-                        <th class="num">Trope Cocok</th>
-                        <th class="num">Tag Tambahan</th>
+                        <th class="num">Matched Tropes</th>
+                        <th class="num">Extra Tags</th>
                         <th class="num">ATO</th>
-                        <th class="num">Skor Akhir</th>
+                        <th class="num">Final Score</th>
                       </tr>
                     </thead>
                     <tbody id="sbert-baseline-body"></tbody>
@@ -323,12 +314,12 @@
             <div class="card">
               <div class="eval-head-bar">
                 <div>
-                  <h3 class="section-title" id="live-eval-heading">Evaluasi Langsung pada Kueri Aktif</h3>
+                  <h3 class="section-title" id="live-eval-heading">Live Evaluation on Active Query</h3>
                   <p class="section-sub" id="live-eval-note">-</p>
                 </div>
                 <div class="thr-control">
                   <label class="field-label" for="min-shared-slider">
-                    Ambang Relevan: <strong id="min-shared-val">5</strong> tag sama
+                    Relevance Threshold: <strong id="min-shared-val">5</strong> shared tags
                   </label>
                   <input type="range" id="min-shared-slider" class="range-input" min="2" max="8" step="1" value="5">
                 </div>
@@ -346,35 +337,35 @@
       </div>
     </section>
 
-    <!-- ==================== PANEL 2: LATENSI ==================== -->
+    <!-- ==================== PANEL 2: LATENCY ==================== -->
     <section id="panel-latency" role="tabpanel" aria-labelledby="tab-latency" hidden="until-found">
       <div class="panel-inner">
         <div class="page-stack">
           <div class="card" id="hw-specs-card">
             <div class="section-head-row">
               <div>
-                <div class="eyebrow">Deteksi Perangkat Real-Time</div>
-                <h2 class="section-title">Spesifikasi PC / Laptop Saat Ini</h2>
-                <p class="section-sub" id="hw-backend-note">Mendeteksi CPU, RAM, GPU (NVIDIA/AMD/Intel), dan backend PyTorch...</p>
+                <div class="eyebrow">Real-Time Hardware Detection</div>
+                <h2 class="section-title">Current PC / Laptop Specifications</h2>
+                <p class="section-sub" id="hw-backend-note">Detecting CPU, RAM, GPU (NVIDIA/AMD/Intel), and PyTorch backend...</p>
               </div>
-              <button type="button" id="refresh-hw-btn" class="btn-secondary">Refresh Spek Live</button>
+              <button type="button" id="refresh-hw-btn" class="btn-secondary">Refresh Live Specs</button>
             </div>
             <div class="kpi-strip" id="hw-specs-kpis"></div>
           </div>
 
           <div class="card">
-            <h2 class="section-title">Uji Perbandingan Latensi Langsung (Live vs Pre-computed)</h2>
+            <h2 class="section-title">Live Latency Benchmark (Live vs. Pre-computed)</h2>
             <p class="section-sub">
-              Ukur waktu eksekusi nyata pada perangkat ini: model fine-tuned BART + SBERT secara live
+              Measure actual execution time on this device: live fine-tuned BART + SBERT inference
               versus Modular / Pre-computed Lookup.
             </p>
             <div class="lat-controls">
               <div>
-                <label class="field-label" for="lat-preset-select">Buku Kueri Uji</label>
+                <label class="field-label" for="lat-preset-select">Test Query Book</label>
                 <select id="lat-preset-select" class="select-input"></select>
               </div>
               <div>
-                <span class="field-label">Perangkat Live</span>
+                <span class="field-label">Live Device</span>
                 <div class="radio-inline" id="lat-device-radios">
                   <label class="radio-option">
                     <input type="radio" name="lat-dev" value="cpu" checked>
@@ -383,19 +374,21 @@
                 </div>
               </div>
               <div class="lat-btn-cell">
-                <button type="button" id="run-lat-test-btn" class="btn-primary">Jalankan Uji Latensi Sekarang</button>
+                <button type="button" id="run-lat-test-btn" class="btn-primary">Run Latency Test Now</button>
               </div>
             </div>
             <div id="lat-test-status" class="state-banner" hidden></div>
             <div id="lat-test-results" hidden>
               <div class="kpi-strip" id="lat-test-kpis"></div>
-              <div tabindex="0" role="region" aria-label="Rincian waktu uji langsung" class="table-wrapper">
+              <div tabindex="0" role="region" aria-label="Live test timing breakdown" class="table-wrapper">
                 <table class="data-table">
                   <thead>
                     <tr>
-                      <th>Tahap</th>
-                      <th class="num">Live Inference (ms)</th>
-                      <th class="num">Pre-computed Lookup (ms)</th>
+                      <th>Mode</th>
+                      <th class="num">Stage 1A (ms)</th>
+                      <th class="num">Stage 1B (ms)</th>
+                      <th class="num">Stage 2 (ms)</th>
+                      <th class="num">Total (ms)</th>
                     </tr>
                   </thead>
                   <tbody id="lat-test-tbody"></tbody>
@@ -407,12 +400,12 @@
           <div class="card">
             <div class="section-head-row">
               <div>
-                <h2 class="section-title" id="bench-lat-heading">Hasil Benchmark Tersimpan (5 Buku Kueri x 4 Mode)</h2>
-                <p class="section-sub" id="bench-lat-meta">Memuat results/latency.json...</p>
+                <h2 class="section-title" id="bench-lat-heading">Saved Benchmark Results (5 Query Books x 4 Modes)</h2>
+                <p class="section-sub" id="bench-lat-meta">Loading results/latency.json...</p>
               </div>
               <label class="checkbox-label">
                 <input type="checkbox" id="lat-log-toggle" checked>
-                <span>Skala Sumbu-X Logaritmik</span>
+                <span>Logarithmic X-Axis Scale</span>
               </label>
             </div>
             <div id="latency-chart-box" class="chart-box"></div>
@@ -427,22 +420,22 @@
       </div>
     </section>
 
-    <!-- ==================== PANEL 3: EVALUASI & HUMAN STUDY ==================== -->
+    <!-- ==================== PANEL 3: EVALUATION & HUMAN STUDY ==================== -->
     <section id="panel-eval" role="tabpanel" aria-labelledby="tab-eval" hidden="until-found">
       <div class="panel-inner">
         <div class="page-stack">
           <div class="subtab-bar">
-            <div class="subtab-list" role="group" aria-label="Pilih sub-bagian evaluasi">
-              <button type="button" class="subtab-btn active" data-evalsub="eval-offline">Evaluasi Offline (8 Model)</button>
-              <button type="button" class="subtab-btn" data-evalsub="eval-hp-summary">Ringkasan Human Study</button>
-              <button type="button" class="subtab-btn" data-evalsub="eval-hp-form">Isi Kuesioner Blind A/B</button>
+            <div class="subtab-list" role="group" aria-label="Select evaluation sub-section">
+              <button type="button" class="subtab-btn active" data-evalsub="eval-offline">Offline Evaluation (8 Models)</button>
+              <button type="button" class="subtab-btn" data-evalsub="eval-extraction">Extraction Methods (Stage 1A)</button>
+              <button type="button" class="subtab-btn" data-evalsub="eval-hp-summary">Human Study Summary</button>
             </div>
           </div>
 
           <!-- Sub A: Offline Eval -->
           <div id="eval-offline" class="card">
-            <div class="eyebrow">500 Kueri Uji | K = 10 | Pool = 100</div>
-            <h2 class="section-title" id="offline-eval-heading">Perbandingan 8 Sistem Rekomendasi</h2>
+            <div class="eyebrow">500 Test Queries | K = 10 | Pool = 100</div>
+            <h2 class="section-title" id="offline-eval-heading">Comparison of 8 Recommendation Systems</h2>
             <div class="chart-grid-2">
               <div id="offline-bars-box" class="chart-box"></div>
               <div id="lambda-sweep-box" class="chart-box"></div>
@@ -454,10 +447,10 @@
               </table>
             </div>
             <details class="inline-details">
-              <summary>Lihat Uji Signifikansi Wilcoxon, Ambang Relevansi, &amp; Laporan Lengkap (results/eval.md)</summary>
+              <summary>View Wilcoxon Significance Tests, Relevance Thresholds, &amp; Full Report (results/eval.md)</summary>
               <div class="details-tables-grid">
                 <div>
-                  <h3 class="sub-section-title" id="wilcoxon-heading">Uji Wilcoxon (Hybrid vs Pembanding)</h3>
+                  <h3 class="sub-section-title" id="wilcoxon-heading">Wilcoxon Test (Hybrid vs. Baselines)</h3>
                   <div tabindex="0" role="region" aria-labelledby="wilcoxon-heading" class="table-wrapper">
                     <table class="data-table">
                       <thead id="wilcoxon-head"></thead>
@@ -466,7 +459,7 @@
                   </div>
                 </div>
                 <div>
-                  <h3 class="sub-section-title" id="thr-eval-heading">Ambang Relevansi (5 sampai 10 Tag)</h3>
+                  <h3 class="sub-section-title" id="thr-eval-heading">Relevance Thresholds (5 to 10 Tags)</h3>
                   <div tabindex="0" role="region" aria-labelledby="thr-eval-heading" class="table-wrapper">
                     <table class="data-table">
                       <thead id="thr-eval-head"></thead>
@@ -479,31 +472,61 @@
             </details>
           </div>
 
-          <!-- Sub B: Human Proofing Summary -->
+          <!-- Sub B: Extraction Methods Comparison -->
+          <div id="eval-extraction" class="card" hidden>
+            <div class="eyebrow" id="ext-eval-meta">Stage 1A Trope Extraction &amp; End-to-End Relevance</div>
+            <h2 class="section-title" id="ext-eval-heading">Comparison of Paper BART vs. 3 Additional Methods</h2>
+            <p class="section-sub">
+              Evaluates Stage 1A trope extraction quality, end-to-end recommendation relevance (lambda = 0.6, K = 10, Pool = 100), and multi-threshold relevance (5 to 10 shared original tags).
+            </p>
+            <h3 class="sub-section-title">1. Stage 1A Trope Extraction Quality (vs. Ground-Truth Goodreads Tags)</h3>
+            <div tabindex="0" role="region" aria-label="Stage 1A extraction quality" class="table-wrapper">
+              <table class="data-table">
+                <thead id="ext-s1a-head"></thead>
+                <tbody id="ext-s1a-body"></tbody>
+              </table>
+            </div>
+            <h3 class="sub-section-title">2. End-to-End Recommendation Relevance (Stage 2 Hybrid)</h3>
+            <div tabindex="0" role="region" aria-label="Stage 2 relevance comparison" class="table-wrapper">
+              <table class="data-table">
+                <thead id="ext-s2-head"></thead>
+                <tbody id="ext-s2-body"></tbody>
+              </table>
+            </div>
+            <h3 class="sub-section-title">3. Multi-Threshold Relevance Sensitivity (nDCG@10 &amp; P@10 across Threshold 5..10)</h3>
+            <div tabindex="0" role="region" aria-label="Multi-threshold relevance sensitivity" class="table-wrapper">
+              <table class="data-table">
+                <thead id="ext-thr-head"></thead>
+                <tbody id="ext-thr-body"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Sub C: Human Proofing Summary -->
           <div id="eval-hp-summary" class="card" hidden>
             <div class="section-head-row">
               <div>
-                <h2 class="section-title">Ringkasan Human Proofing (Blind A/B)</h2>
-                <p class="section-sub" id="hp-source-note">Sumber bawaan: results/human_study/responses.csv</p>
+                <h2 class="section-title">Human Proofing Summary (Blind A/B)</h2>
+                <p class="section-sub" id="hp-source-note">Default source: results/human_study/responses.csv</p>
               </div>
-              <label class="btn-secondary upload-label" for="hp-csv-input">Unggah CSV Responden</label>
+              <label class="btn-secondary upload-label" for="hp-csv-input">Upload Respondent CSV</label>
               <input type="file" id="hp-csv-input" accept=".csv,text/csv" class="visually-hidden">
             </div>
             <div id="hp-empty-state" class="state-banner">
-              Belum ada data responden yang terkumpul. Kumpulkan penilaian 10 sampai 15 responden lewat tab
-              <strong>Isi Kuesioner Blind A/B</strong> atau Google Form (template di <code>results/human_study/kuesioner_blind_ab.md</code>), lalu unggah CSV-nya di sini.
+              No respondent data has been collected yet. Gather ratings from 10 to 15 respondents via your
+              Google Form (template in <code>results/human_study/kuesioner_blind_ab.md</code>), then upload the exported CSV here.
             </div>
             <div id="hp-data-view" hidden>
               <div class="kpi-strip" id="hp-kpis"></div>
               <div class="chart-grid-2">
                 <div id="hp-chart-box" class="chart-box"></div>
                 <div>
-                  <h3 class="sub-section-title" id="hp-comp-heading">Kesesuaian Offline vs Human Proofing</h3>
+                  <h3 class="sub-section-title" id="hp-comp-heading">Offline vs. Human Proofing Alignment</h3>
                   <div tabindex="0" role="region" aria-labelledby="hp-comp-heading" class="table-wrapper">
                     <table class="data-table">
                       <thead>
                         <tr>
-                          <th>Dimensi Evaluasi</th>
+                          <th>Evaluation Dimension</th>
                           <th>SBERT-Only</th>
                           <th>BookForYou (Hybrid)</th>
                         </tr>
@@ -514,19 +537,19 @@
                   <p class="section-sub" id="hp-stats-note"></p>
                 </div>
               </div>
-              <h3 class="sub-section-title" id="hp-perq-heading">Rincian Penilaian per Buku Kueri</h3>
+              <h3 class="sub-section-title" id="hp-perq-heading">Per-Query Rating Breakdown</h3>
               <div tabindex="0" role="region" aria-labelledby="hp-perq-heading" class="table-wrapper">
                 <table class="data-table">
                   <thead>
                     <tr>
                       <th>Query</th>
-                      <th>Buku Acuan</th>
+                      <th>Reference Book</th>
                       <th class="num">N</th>
-                      <th class="num">Relevansi SBERT</th>
-                      <th class="num">Relevansi BookForYou</th>
+                      <th class="num">SBERT Relevance</th>
+                      <th class="num">BookForYou Relevance</th>
                       <th class="num">Explainability</th>
-                      <th class="num">Menang BookForYou</th>
-                      <th class="num">Menang SBERT</th>
+                      <th class="num">BookForYou Wins</th>
+                      <th class="num">SBERT Wins</th>
                     </tr>
                   </thead>
                   <tbody id="hp-perq-body"></tbody>
@@ -535,24 +558,6 @@
             </div>
           </div>
 
-          <!-- Sub C: Blind A/B Form -->
-          <div id="eval-hp-form" class="card" hidden>
-            <h2 class="section-title">Kuesioner Blind A/B Responden</h2>
-            <p class="section-sub">Bandingkan Daftar A dan Daftar B secara objektif tanpa mengetahui metode di baliknya.</p>
-            <form id="hp-respondent-form" class="hp-form">
-              <div class="hp-id-wrap">
-                <label class="field-label" for="hp-resp-id">ID / Nama Singkat Responden (wajib)</label>
-                <input type="text" id="hp-resp-id" class="text-input" placeholder="Contoh: R01 atau Nama Anda" required>
-              </div>
-              <div id="hp-questions-container"></div>
-              <div>
-                <label class="field-label" for="hp-notes">Catatan Tambahan (Opsional)</label>
-                <input type="text" id="hp-notes" class="text-input" placeholder="Komentar singkat...">
-              </div>
-              <div id="hp-submit-feedback" class="state-banner" hidden></div>
-              <button type="submit" class="btn-primary">Simpan Penilaian Responden</button>
-            </form>
-          </div>
         </div>
       </div>
     </section>
@@ -563,18 +568,18 @@
     <div class="modal-shell">
       <div class="modal-head">
         <div>
-          <div class="eyebrow" id="book-modal-meta">Detail Buku</div>
+          <div class="eyebrow" id="book-modal-meta">Book Details</div>
           <h2 id="book-modal-title" class="modal-title">-</h2>
         </div>
         <form method="dialog">
-          <button type="submit" class="btn-secondary" aria-label="Tutup dialog">Tutup</button>
+          <button type="submit" class="btn-secondary" aria-label="Close dialog">Close</button>
         </form>
       </div>
       <div class="modal-body" id="book-modal-body"></div>
       <div class="modal-footer-actions">
-        <button type="button" id="modal-find-similar-btn" class="btn-primary">Cari Buku Mirip Ini</button>
-        <button type="button" id="modal-bookmark-btn" class="btn-secondary">+ Simpan ke Rak</button>
-        <a id="modal-goodreads-link" class="btn-ghost" href="#" target="_blank" rel="noopener noreferrer">Lihat di Goodreads</a>
+        <button type="button" id="modal-find-similar-btn" class="btn-primary">Find Similar Books</button>
+        <button type="button" id="modal-bookmark-btn" class="btn-secondary">+ Save to Shelf</button>
+        <a id="modal-goodreads-link" class="btn-ghost" href="#" target="_blank" rel="noopener noreferrer">View on Goodreads</a>
       </div>
     </div>
   </dialog>
@@ -584,13 +589,13 @@
     <div class="modal-shell">
       <div class="modal-head">
         <div>
-          <div class="eyebrow">Koleksi Pribadi (Tersimpan di Browser)</div>
-          <h2 id="shelf-modal-title" class="modal-title">Rak Bacaan Saya</h2>
+          <div class="eyebrow">Personal Collection (Saved in Browser)</div>
+          <h2 id="shelf-modal-title" class="modal-title">My Reading Shelf</h2>
         </div>
         <div class="modal-head-btns">
-          <button type="button" id="clear-shelf-btn" class="btn-ghost btn-sm">Kosongkan</button>
+          <button type="button" id="clear-shelf-btn" class="btn-ghost btn-sm">Clear All</button>
           <form method="dialog">
-            <button type="submit" class="btn-secondary" aria-label="Tutup rak">Tutup</button>
+            <button type="submit" class="btn-secondary" aria-label="Close shelf">Close</button>
           </form>
         </div>
       </div>

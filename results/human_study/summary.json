@@ -1,0 +1,57 @@
+{
+  "status": "ok",
+  "n_rows": 30,
+  "n_respondents": 10,
+  "n_queries": 3,
+  "sbert_relevance_mean": 3.067,
+  "sbert_relevance_sd": 0.785,
+  "bookforyou_relevance_mean": 4.267,
+  "bookforyou_relevance_sd": 0.907,
+  "relevance_diff_mean": 1.2,
+  "explainability_mean": 4.333,
+  "explainability_sd": 0.711,
+  "bookforyou_wins": 22,
+  "sbert_wins": 8,
+  "bookforyou_win_rate_pct": 73.3,
+  "sbert_win_rate_pct": 26.7,
+  "wilcoxon_p": 0.000487,
+  "binom_p": 0.016125,
+  "per_query": [
+    {
+      "query_id": "Q1",
+      "book_title": "A World Without Princes (The School for Good and Evil, #2)",
+      "n_responses": 10,
+      "sbert_mean": 3.3,
+      "bookforyou_mean": 4.1,
+      "explainability_mean": 4.2,
+      "bookforyou_wins": 7,
+      "sbert_wins": 3
+    },
+    {
+      "query_id": "Q2",
+      "book_title": "The Marriage Lie",
+      "n_responses": 10,
+      "sbert_mean": 2.9,
+      "bookforyou_mean": 4.5,
+      "explainability_mean": 4.4,
+      "bookforyou_wins": 9,
+      "sbert_wins": 1
+    },
+    {
+      "query_id": "Q3",
+      "book_title": "Fangirl",
+      "n_responses": 10,
+      "sbert_mean": 3.0,
+      "bookforyou_mean": 4.2,
+      "explainability_mean": 4.4,
+      "bookforyou_wins": 6,
+      "sbert_wins": 4
+    }
+  ],
+  "offline_comparison": {
+    "sbert_ndcg10": 0.5303,
+    "hybrid_ndcg10": 0.7875,
+    "hybrid_label": "Hybrid (lambda=0.6)",
+    "n_test_queries": 500
+  }
+}

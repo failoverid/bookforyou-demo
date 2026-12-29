@@ -1,0 +1,305 @@
+{
+  "config": {
+    "n_catalog": 22656,
+    "n_vocab": 150,
+    "n_test_full": 500,
+    "n_zeroshot": 50,
+    "k": 10,
+    "pool": 100,
+    "thr": 5,
+    "lam": 0.6
+  },
+  "stage1a": {
+    "bart_finetuned": {
+      "label": "Fine-tuned BART (Paper)",
+      "n_queries": 500,
+      "avg_tags": 6.75,
+      "p5": 0.6884,
+      "p10": 0.4776,
+      "r10": 0.4464,
+      "f1_10": 0.4365,
+      "halluc_pct": 0.09,
+      "avg_ms": null
+    },
+    "modular_fast": {
+      "label": "Modular Fast (SBERT + k-NN + IDF)",
+      "n_queries": 500,
+      "avg_tags": 9.85,
+      "p5": 0.7024,
+      "p10": 0.5932,
+      "r10": 0.5516,
+      "f1_10": 0.5409,
+      "halluc_pct": 0.0,
+      "avg_ms": 0.81
+    },
+    "closed_vocab": {
+      "label": "Fast Closed-Vocab (Regex + SBERT Tag)",
+      "n_queries": 500,
+      "avg_tags": 8.0,
+      "p5": 0.286,
+      "p10": 0.1984,
+      "r10": 0.1761,
+      "f1_10": 0.1765,
+      "halluc_pct": 0.0,
+      "avg_ms": 1.85
+    },
+    "bart_zeroshot": {
+      "label": "BART Zero-Shot (bart-large-mnli)",
+      "n_queries": 50,
+      "avg_tags": 8.0,
+      "p5": 0.408,
+      "p10": 0.284,
+      "r10": 0.2374,
+      "f1_10": 0.2445,
+      "halluc_pct": 0.0,
+      "avg_ms": 9054.79
+    }
+  },
+  "stage2": {
+    "sbert_only": {
+      "label": "SBERT-Only (Baseline, lambda=1.0)",
+      "n_queries": 500,
+      "ndcg": 0.5303,
+      "ndcg_ci": [
+        0.5027,
+        0.5565
+      ],
+      "mrr": 0.7013,
+      "p": 0.5172,
+      "seren": 0.4856,
+      "tmr": null,
+      "p_vs_sbert": 1.0,
+      "p_vs_bart": null
+    },
+    "bart_finetuned": {
+      "label": "Fine-tuned BART (Paper)",
+      "n_queries": 500,
+      "ndcg": 0.7875,
+      "ndcg_ci": [
+        0.7582,
+        0.8143
+      ],
+      "mrr": 0.8625,
+      "p": 0.7796,
+      "seren": 0.7134,
+      "tmr": 0.9959,
+      "p_vs_sbert": 0.0,
+      "p_vs_bart": null
+    },
+    "modular_fast": {
+      "label": "Modular Fast (SBERT + k-NN + IDF)",
+      "n_queries": 500,
+      "ndcg": 0.7736,
+      "ndcg_ci": [
+        0.7443,
+        0.8059
+      ],
+      "mrr": 0.8542,
+      "p": 0.7638,
+      "seren": 0.6944,
+      "tmr": 0.9982,
+      "p_vs_sbert": 0.0,
+      "p_vs_bart": 0.860629
+    },
+    "closed_vocab": {
+      "label": "Fast Closed-Vocab (Regex + SBERT Tag)",
+      "n_queries": 500,
+      "ndcg": 0.7022,
+      "ndcg_ci": [
+        0.6725,
+        0.7327
+      ],
+      "mrr": 0.7958,
+      "p": 0.697,
+      "seren": 0.6264,
+      "tmr": 0.8147,
+      "p_vs_sbert": 0.0,
+      "p_vs_bart": 0.0
+    },
+    "bart_zeroshot": {
+      "label": "BART Zero-Shot (bart-large-mnli)",
+      "n_queries": 50,
+      "ndcg": 0.7806,
+      "ndcg_ci": [
+        0.6892,
+        0.8639
+      ],
+      "mrr": 0.8795,
+      "p": 0.768,
+      "seren": 0.7,
+      "tmr": 0.87,
+      "p_vs_sbert": 2e-06,
+      "p_vs_bart": 0.304981
+    }
+  },
+  "thresholds": [
+    {
+      "thr": 5,
+      "sbert_only": {
+        "n": 500,
+        "ndcg": 0.5303,
+        "p10": 0.5172
+      },
+      "bart_finetuned": {
+        "n": 500,
+        "ndcg": 0.7875,
+        "p10": 0.7796
+      },
+      "modular_fast": {
+        "n": 500,
+        "ndcg": 0.7736,
+        "p10": 0.7638
+      },
+      "closed_vocab": {
+        "n": 500,
+        "ndcg": 0.7022,
+        "p10": 0.697
+      },
+      "bart_zeroshot": {
+        "n": 50,
+        "ndcg": 0.7806,
+        "p10": 0.768
+      }
+    },
+    {
+      "thr": 6,
+      "sbert_only": {
+        "n": 439,
+        "ndcg": 0.4569,
+        "p10": 0.4426
+      },
+      "bart_finetuned": {
+        "n": 439,
+        "ndcg": 0.7284,
+        "p10": 0.72
+      },
+      "modular_fast": {
+        "n": 439,
+        "ndcg": 0.7392,
+        "p10": 0.7269
+      },
+      "closed_vocab": {
+        "n": 439,
+        "ndcg": 0.6581,
+        "p10": 0.6497
+      },
+      "bart_zeroshot": {
+        "n": 45,
+        "ndcg": 0.7189,
+        "p10": 0.7089
+      }
+    },
+    {
+      "thr": 7,
+      "sbert_only": {
+        "n": 388,
+        "ndcg": 0.3876,
+        "p10": 0.3722
+      },
+      "bart_finetuned": {
+        "n": 388,
+        "ndcg": 0.6727,
+        "p10": 0.6639
+      },
+      "modular_fast": {
+        "n": 388,
+        "ndcg": 0.6863,
+        "p10": 0.6732
+      },
+      "closed_vocab": {
+        "n": 388,
+        "ndcg": 0.6072,
+        "p10": 0.5995
+      },
+      "bart_zeroshot": {
+        "n": 40,
+        "ndcg": 0.6333,
+        "p10": 0.615
+      }
+    },
+    {
+      "thr": 8,
+      "sbert_only": {
+        "n": 350,
+        "ndcg": 0.3305,
+        "p10": 0.3143
+      },
+      "bart_finetuned": {
+        "n": 350,
+        "ndcg": 0.6081,
+        "p10": 0.5954
+      },
+      "modular_fast": {
+        "n": 350,
+        "ndcg": 0.6164,
+        "p10": 0.604
+      },
+      "closed_vocab": {
+        "n": 350,
+        "ndcg": 0.5449,
+        "p10": 0.5291
+      },
+      "bart_zeroshot": {
+        "n": 37,
+        "ndcg": 0.5428,
+        "p10": 0.5216
+      }
+    },
+    {
+      "thr": 9,
+      "sbert_only": {
+        "n": 318,
+        "ndcg": 0.2927,
+        "p10": 0.2714
+      },
+      "bart_finetuned": {
+        "n": 318,
+        "ndcg": 0.5516,
+        "p10": 0.5289
+      },
+      "modular_fast": {
+        "n": 318,
+        "ndcg": 0.5705,
+        "p10": 0.5519
+      },
+      "closed_vocab": {
+        "n": 318,
+        "ndcg": 0.4992,
+        "p10": 0.4767
+      },
+      "bart_zeroshot": {
+        "n": 35,
+        "ndcg": 0.4553,
+        "p10": 0.4314
+      }
+    },
+    {
+      "thr": 10,
+      "sbert_only": {
+        "n": 277,
+        "ndcg": 0.2453,
+        "p10": 0.2227
+      },
+      "bart_finetuned": {
+        "n": 277,
+        "ndcg": 0.4955,
+        "p10": 0.4758
+      },
+      "modular_fast": {
+        "n": 277,
+        "ndcg": 0.5132,
+        "p10": 0.4942
+      },
+      "closed_vocab": {
+        "n": 277,
+        "ndcg": 0.4442,
+        "p10": 0.4213
+      },
+      "bart_zeroshot": {
+        "n": 33,
+        "ndcg": 0.4377,
+        "p10": 0.4091
+      }
+    }
+  ]
+}

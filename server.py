@@ -31,6 +31,7 @@ BASE_DIR = Path(__file__).resolve().parent
 WEB_DIR = BASE_DIR / "web"
 EVAL_MD_PATH = BASE_DIR / "results" / "eval.md"
 EVAL_JSON_PATH = BASE_DIR / "results" / "eval.json"
+EXTRACTION_EVAL_JSON_PATH = BASE_DIR / "results" / "extraction_eval.json"
 LATENCY_JSON_PATH = BASE_DIR / "results" / "latency.json"
 STUDY_ITEMS_PATH = BASE_DIR / "results" / "human_study" / "study_items.json"
 ANSWER_KEY_PATH = BASE_DIR / "results" / "human_study" / "answer_key.json"
@@ -204,7 +205,7 @@ def _detect_hardware_specs() -> dict:
         backend_note = (
             "GPU AMD terdeteksi. Di Windows, PyTorch standar memakai CPU (AMD ROCm hanya tersedia di Linux; mode Precomputed tetap <10 ms)."
             if has_amd
-            else "CUDA tidak tersedia; inferensi live berjalan di CPU (mode Precomputed tetap <10 ms)."
+            else "CUDA is not available; live inference runs on CPU (Pre-computed mode remains <10 ms)."
         )
 
     return {
@@ -355,7 +356,7 @@ def _pack_pool_response(eng: BookForYouEngine, res: dict) -> dict:
 def serve_index():
     index_path = WEB_DIR / "index.html"
     if not index_path.exists():
-        raise HTTPException(status_code=404, detail="Frontend web/index.html tidak ditemukan.")
+        raise HTTPException(status_code=404, detail="Frontend web/index.html not found.")
     return FileResponse(index_path)
 
 
@@ -373,6 +374,11 @@ def api_health():
 def api_bootstrap():
     eng = _get_engine()
     eval_payload = _load_eval_payload()
+    extraction_eval_data = (
+        json.loads(EXTRACTION_EVAL_JSON_PATH.read_text(encoding="utf-8"))
+        if EXTRACTION_EVAL_JSON_PATH.exists()
+        else None
+    )
     latency_data = (
         json.loads(LATENCY_JSON_PATH.read_text(encoding="utf-8"))
         if LATENCY_JSON_PATH.exists()
@@ -404,7 +410,7 @@ def api_bootstrap():
             sample_queries.append(
                 {
                     "query_id": qid,
-                    "title": f"Buku Kueri {qid}",
+                    "title": f"Query Book {qid}",
                     "synopsis": qdata.get("synopsis", ""),
                     "t_q": qdata.get("t_q", []),
                 }
@@ -423,6 +429,7 @@ def api_bootstrap():
         "sample_queries": sample_queries,
         "top_tropes": eng.get_top_tropes(limit=40),
         "eval": eval_payload,
+        "extraction_eval": extraction_eval_data,
         "latency": latency_data,
         "human_study": {
             "study_items": study_items,
@@ -499,7 +506,7 @@ def api_recommend(req: RecommendRequest):
 def api_latency_test(req: LatencyTestRequest):
     eng = _get_engine()
     if not (0 <= req.catalog_idx < len(eng.catalog)):
-        raise HTTPException(status_code=400, detail="catalog_idx tidak valid.")
+        raise HTTPException(status_code=400, detail="Invalid catalog_idx.")
     dev = "cuda" if (req.device == "cuda" and torch.cuda.is_available()) else "cpu"
     with app.state.infer_lock:
         eng.warm_models(device=dev, include_bart=True, include_sbert=True)
@@ -522,9 +529,9 @@ def api_latency_test(req: LatencyTestRequest):
 def api_human_submit(req: HumanSubmitRequest):
     rid = req.respondent_id.strip()
     if not rid:
-        raise HTTPException(status_code=400, detail="ID / Nama Singkat Responden wajib diisi.")
+        raise HTTPException(status_code=400, detail="Respondent ID / Short Name is required.")
     if not req.answers:
-        raise HTTPException(status_code=400, detail="Minimal satu penilaian kueri harus diisi.")
+        raise HTTPException(status_code=400, detail="At least one query evaluation must be submitted.")
 
     RESPONSES_CSV_PATH.parent.mkdir(parents=True, exist_ok=True)
     write_header = not RESPONSES_CSV_PATH.exists() or RESPONSES_CSV_PATH.stat().st_size == 0
@@ -568,13 +575,13 @@ def api_human_submit(req: HumanSubmitRequest):
 @app.post("/api/human-study/upload-csv")
 def api_human_upload_csv(req: CsvUploadRequest):
     if not req.csv_text.strip():
-        raise HTTPException(status_code=400, detail="File CSV kosong.")
+        raise HTTPException(status_code=400, detail="CSV file is empty.")
     if not ANSWER_KEY_PATH.exists():
-        raise HTTPException(status_code=500, detail="File answer_key.json tidak ditemukan.")
+        raise HTTPException(status_code=500, detail="answer_key.json file not found.")
     try:
         df = pd.read_csv(io.StringIO(req.csv_text))
     except Exception as exc:
-        raise HTTPException(status_code=400, detail=f"Gagal membaca CSV: {exc}") from exc
+        raise HTTPException(status_code=400, detail=f"Failed to read CSV: {exc}") from exc
 
     answer_key = json.loads(ANSWER_KEY_PATH.read_text(encoding="utf-8"))
     eval_json = json.loads(EVAL_JSON_PATH.read_text(encoding="utf-8")) if EVAL_JSON_PATH.exists() else {}
