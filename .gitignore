@@ -2,7 +2,7 @@ __pycache__/
 *.pyc
 *.pdf
 data/raw/
-data/cache/
-data/books.jsonl
+data/cache/extraction_eval_tags.json
+data/cache/freetext_cache.json
 data/catalog_clean.csv
 models/
